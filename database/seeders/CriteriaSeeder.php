@@ -35,7 +35,7 @@ class CriteriaSeeder extends Seeder
                 'code' => 'C4',
                 'criterion_name' => 'Kondisi Komponen Kendaraan',
                 'attribute' => 'cost',
-                'description' => 'Mengukur tingkat penurunan kondisi komponen kendaraan. Semakin buruk kondisi komponen, semakin tinggi prioritas maintenance.',
+                'description' => 'Mengukur tingkat penurunan kondisi komponen kendaraan. Semakin buruk kondisi komponen, semakin tinggi prioritas maintenance. Dan nilainya semakin kecil',
                 'is_active' => true,
             ],
             [

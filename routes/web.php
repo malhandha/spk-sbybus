@@ -8,6 +8,9 @@ use App\Http\Controllers\SuperAdmin\UserController;
 use App\Http\Controllers\SuperAdmin\OperatorController;
 use App\Http\Controllers\SuperAdmin\CriteriaController;
 use App\Http\Controllers\SuperAdmin\AhpProfileController;
+use App\Http\Controllers\SuperAdmin\AssessmentSessionController;
+use App\Http\Controllers\SuperAdmin\BusAssessmentController;
+use App\Http\Controllers\SuperAdmin\RouteController;
 
 // Redirect halaman utama
 // Redirect halaman utama berdasarkan status login
@@ -104,6 +107,29 @@ Route::middleware(['auth', 'role:Superadmin'])
 
         Route::get('/ahp/{ahp}', [AhpProfileController::class, 'show'])
             ->name('ahp.show');
+
+        // Sesi Penilaian
+        Route::get('/assessments', [AssessmentSessionController::class, 'index'])
+            ->name('assessments.index');
+
+        Route::get('/assessments/create', [AssessmentSessionController::class, 'create'])
+            ->name('assessments.create');
+
+        Route::post('/assessments', [AssessmentSessionController::class, 'store'])
+            ->name('assessments.store');
+
+        Route::get('/assessments/{session}', [AssessmentSessionController::class, 'show'])
+            ->name('assessments.show');
+
+        // Input Penilaian Bus
+        Route::post('/assessments/{session}/scores', [BusAssessmentController::class, 'store'])
+            ->name('assessments.scores.store');
+        // Manajemen Rute
+        Route::resource('routes', RouteController::class)
+            ->except(['show']);
+
+        Route::patch('/routes/{route}/status', [RouteController::class, 'toggleStatus'])
+            ->name('routes.status');
     });
 
 // Logout

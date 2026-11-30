@@ -381,6 +381,14 @@
             </a>
             @endif
 
+            @if(Route::has('superadmin.routes.index'))
+            <a href="{{ route('superadmin.routes.index') }}"
+                class="nav-link {{ request()->routeIs('superadmin.routes.*') ? 'active' : '' }}">
+                <i class="fas fa-route"></i>
+                <span>Kelola Rute</span>
+            </a>
+            @endif
+
             @if(Route::has('superadmin.criterias.index'))
             <a href="{{ route('superadmin.criterias.index') }}"
                 class="{{ request()->routeIs('superadmin.criterias.*') ? 'active' : '' }}"
