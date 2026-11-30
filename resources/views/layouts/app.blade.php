@@ -8,6 +8,9 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
 
     <style>
         :root {
@@ -381,11 +384,20 @@
             </a>
             @endif
 
+            @if(Route::has('superadmin.buses.index'))
+            <a href="{{ route('superadmin.buses.index') }}"
+                class="menu-link {{ request()->routeIs('superadmin.buses.*') ? 'active' : '' }}">
+                <i class="bi bi-bus-front-fill"></i>
+                <span class="menu-text">Manajemen Bus</span>
+            </a>
+            @endif
+
+
             @if(Route::has('superadmin.routes.index'))
             <a href="{{ route('superadmin.routes.index') }}"
                 class="nav-link {{ request()->routeIs('superadmin.routes.*') ? 'active' : '' }}">
                 <i class="fas fa-route"></i>
-                <span>Kelola Rute</span>
+                <span class="menu-text ">Kelola Rute</span>
             </a>
             @endif
 

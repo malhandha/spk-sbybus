@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SuperAdminSeeder::class,
             CriteriaSeeder::class,
+            VehicleModelSeeder::class,
+            VehicleTypeSeeder::class,
         ]);
     }
 }

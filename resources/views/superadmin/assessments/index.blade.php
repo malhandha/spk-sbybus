@@ -59,7 +59,7 @@
                         <td>
                             <a href="{{ route('superadmin.assessments.show', $session) }}"
                                 class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-eye"></i> Detail
+                                <i class="fas fa-edit"></i> Detail / Edit Penilaian
                             </a>
                         </td>
                     </tr>

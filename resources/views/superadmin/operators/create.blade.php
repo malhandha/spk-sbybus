@@ -3,42 +3,101 @@
 @section('title', 'Tambah Operator')
 
 @section('content')
-<div class="container">
-    <h3 class="mb-4">Tambah Operator</h3>
+<div class="container-fluid">
 
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('superadmin.operators.store') }}" method="POST">
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Tambah Operator</h3>
+        <p class="text-muted mb-0">
+            Tambahkan data operator baru ke sistem.
+        </p>
+    </div>
+
+    @if ($errors->any())
+    <div class="alert alert-danger">
+        <strong>Data belum berhasil disimpan!</strong>
+        <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form action="{{ route('superadmin.operators.store') }}"
+                method="POST">
+
                 @csrf
 
                 <div class="mb-3">
-                    <label class="form-label">Nama Operator</label>
-                    <input type="text" name="operator_name"
-                        class="form-control @error('operator_name') is-invalid @enderror"
-                        value="{{ old('operator_name') }}" required>
+                    <label class="form-label fw-semibold">
+                        Nama Operator
+                    </label>
+
+                    <input
+                        type="text"
+                        name="operator_name"
+                        class="form-control"
+                        placeholder="Contoh: Yutaka"
+                        value="{{ old('operator_name') }}"
+                        required>
+
                     @error('operator_name')
-                    <div class="invalid-feedback">{{ $message }}</div>
+                    <small class="text-danger">{{ $message }}</small>
                     @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Deskripsi</label>
-                    <textarea name="description" class="form-control"
-                        rows="3">{{ old('description') }}</textarea>
+                    <label class="form-label fw-semibold">
+                        Deskripsi
+                    </label>
+
+                    <textarea
+                        name="description"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Masukkan deskripsi operator...">{{ old('description') }}</textarea>
+
+                    @error('description')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Status</label>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Status Operator
+                    </label>
+
                     <select name="status" class="form-select" required>
-                        <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+                        <option value="">-- Pilih Status --</option>
+                        <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>
+                            Aktif
+                        </option>
+                        <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>
+                            Nonaktif
+                        </option>
                     </select>
+
+                    @error('status')
+                    <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
-                <button class="btn btn-primary">Simpan</button>
-                <a href="{{ route('superadmin.operators.index') }}"
-                    class="btn btn-secondary">Kembali</a>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan Operator
+                    </button>
+
+                    <a href="{{ route('superadmin.operators.index') }}"
+                        class="btn btn-light border">
+                        Kembali
+                    </a>
+                </div>
+
             </form>
+
         </div>
     </div>
 </div>

@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\HomeController;
+use Illuminate\Auth\Access\AssessmentSession;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\SuperAdmin\UserController;
@@ -11,7 +13,8 @@ use App\Http\Controllers\SuperAdmin\AhpProfileController;
 use App\Http\Controllers\SuperAdmin\AssessmentSessionController;
 use App\Http\Controllers\SuperAdmin\BusAssessmentController;
 use App\Http\Controllers\SuperAdmin\RouteController;
-
+use App\Http\Controllers\SuperAdmin\BusController;
+use App\Http\Controllers\SuperAdmin\CalculationController;
 // Redirect halaman utama
 // Redirect halaman utama berdasarkan status login
 Route::get('/', function () {
@@ -130,6 +133,45 @@ Route::middleware(['auth', 'role:Superadmin'])
 
         Route::patch('/routes/{route}/status', [RouteController::class, 'toggleStatus'])
             ->name('routes.status');
+
+        Route::resource('buses', BusController::class)
+            ->except(['show']);
+
+        Route::patch('buses/{bus}/toggle-status', [BusController::class, 'toggleStatus'])
+            ->name('buses.toggle-status');
+        Route::get(
+            '/assessments/{session}/buses/{bus}',
+            [BusAssessmentController::class, 'show']
+        )->name('assessments.buses.show');
+
+        Route::get(
+            '/assessments/{session}/buses/{bus}/edit',
+            [BusAssessmentController::class, 'edit']
+        )->name('assessments.buses.edit');
+
+        Route::post(
+            '/assessments/{session}/buses/{bus}/scores',
+            [BusAssessmentController::class, 'store']
+        )->name('assessments.buses.scores.store');
+
+        // Route::get(
+        //     '/assessments/{session}/buses/{bus}/history',
+        //     [BusAssessmentController::class, 'history']
+        // )->name('assessments.buses.history');
+        //penilaian setiap bus
+        // Route::resource('assessment-sessions', AssessmentSessionController::class)
+        //     ->only(['index', 'create', 'store', 'show', 'destroy']);
+
+
+        Route::post(
+            '/assessments/{session}/calculate',
+            [CalculationController::class, 'store']
+        )->name('assessments.calculate');
+
+        Route::get(
+            '/assessments/{session}/results/{run}',
+            [CalculationController::class, 'show']
+        )->name('assessments.results.show');
     });
 
 // Logout

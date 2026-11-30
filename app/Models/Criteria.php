@@ -13,6 +13,10 @@ class Criteria extends Model
         'code',
         'criterion_name',
         'attribute',
+        'input_type',
+        'scale_min',
+        'scale_max',
+        'scale_labels',
         'description',
         'is_active',
     ];
@@ -21,6 +25,9 @@ class Criteria extends Model
     {
         return [
             'is_active' => 'boolean',
+            'scale_min' => 'integer',
+            'scale_max' => 'integer',
+            'scale_labels' => 'array',
         ];
     }
 
