@@ -1,12 +1,14 @@
+@extends('layouts.app')
+@section('content')
 <!DOCTYPE html>
 <html lang="id">
-<head>
+<!-- <head>
     <meta charset="UTF-8">
     <title>Dashboard Superadmin</title>
-</head>
+</head> -->
 <body>
-
-    <h1>Dashboard Superadmin</h1>
+<!-- 
+    <h1>Dashboard Superadmin</h1> -->
 
     <p>
         Selamat datang,
@@ -20,3 +22,4 @@
 
 </body>
 </html>
+@endsection

@@ -7,6 +7,7 @@ use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\SuperAdmin\UserController;
 use App\Http\Controllers\SuperAdmin\OperatorController;
 use App\Http\Controllers\SuperAdmin\CriteriaController;
+use App\Http\Controllers\SuperAdmin\AhpProfileController;
 
 // Redirect halaman utama
 // Redirect halaman utama berdasarkan status login
@@ -71,6 +72,38 @@ Route::middleware(['auth', 'role:Superadmin'])
 
         Route::patch('/criterias/{criteria}/status', [CriteriaController::class, 'toggleStatus'])
             ->name('criterias.status');
+
+        // Manajemen Profil AHP
+        // AHP Profile
+        Route::get('/ahp', [AhpProfileController::class, 'index'])
+            ->name('ahp.index');
+
+        Route::get('/ahp/create', [AhpProfileController::class, 'create'])
+            ->name('ahp.create');
+
+        Route::post('/ahp', [AhpProfileController::class, 'store'])
+            ->name('ahp.store');
+
+        Route::get('/ahp/{ahp}/edit', [AhpProfileController::class, 'edit'])
+            ->name('ahp.edit');
+
+        Route::put('/ahp/{ahp}', [AhpProfileController::class, 'update'])
+            ->name('ahp.update');
+
+        Route::delete('/ahp/{ahp}', [AhpProfileController::class, 'destroy'])
+            ->name('ahp.destroy');
+
+        Route::get('/ahp/{ahp}/comparisons', [AhpProfileController::class, 'comparisons'])
+            ->name('ahp.comparisons');
+
+        Route::post('/ahp/{ahp}/calculate', [AhpProfileController::class, 'calculate'])
+            ->name('ahp.calculate');
+
+        Route::get('/ahp/{ahp}/result', [AhpProfileController::class, 'result'])
+            ->name('ahp.result');
+
+        Route::get('/ahp/{ahp}', [AhpProfileController::class, 'show'])
+            ->name('ahp.show');
     });
 
 // Logout
