@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Tambah Akun')
@@ -5,10 +6,13 @@
 @section('content')
 <div class="container-fluid">
 
-    <h3 class="mb-4">Tambah Akun Pengguna</h3>
+    <div class="mb-4">
+        <h3>Tambah Akun</h3>
+        <p class="text-muted">Tambahkan pengguna baru ke dalam sistem.</p>
+    </div>
 
-    <div class="card">
-        <div class="card-body">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
 
             <form action="{{ route('superadmin.users.store') }}" method="POST">
                 @csrf
@@ -16,21 +20,35 @@
                 <div class="mb-3">
                     <label class="form-label">Nama Lengkap</label>
                     <input type="text" name="name"
-                        class="form-control"
+                        class="form-control @error('name') is-invalid @enderror"
                         value="{{ old('name') }}" required>
                     @error('name')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" name="email"
-                        class="form-control"
+                        class="form-control @error('email') is-invalid @enderror"
                         value="{{ old('email') }}" required>
                     @error('email')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" name="password_confirmation"
+                            class="form-control" required>
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -44,15 +62,12 @@
                             </option>
                         @endforeach
                     </select>
-                    @error('role_id')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Operator</label>
                     <select name="operator_id" class="form-select">
-                        <option value="">Tidak terikat operator</option>
+                        <option value="">Tidak memilih operator</option>
                         @foreach ($operators as $operator)
                             <option value="{{ $operator->id }}"
                                 @selected(old('operator_id') == $operator->id)>
@@ -60,34 +75,27 @@
                             </option>
                         @endforeach
                     </select>
-                    @error('operator_id')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password"
-                        class="form-control" required>
-                    @error('password')
-                        <div class="text-danger">{{ $message }}</div>
-                    @enderror
+                <div class="mb-4">
+                    <label class="form-label">Status Akun</label>
+                    <select name="status" class="form-select" required>
+                        <option value="active" @selected(old('status', 'active') == 'active')>Active</option>
+                        <option value="pending" @selected(old('status') == 'pending')>Pending</option>
+                        <option value="inactive" @selected(old('status') == 'inactive')>Inactive</option>
+                    </select>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Konfirmasi Password</label>
-                    <input type="password" name="password_confirmation"
-                        class="form-control" required>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Simpan Akun
+                    </button>
+
+                    <a href="{{ route('superadmin.users.index') }}"
+                        class="btn btn-secondary">
+                        Kembali
+                    </a>
                 </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Simpan Akun
-                </button>
-
-                <a href="{{ route('superadmin.users.index') }}"
-                    class="btn btn-secondary">
-                    Kembali
-                </a>
 
             </form>
         </div>

@@ -1,7 +1,9 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\SuperAdmin\DashboardController;
 use App\Http\Controllers\SuperAdmin\UserController;
@@ -12,8 +14,7 @@ use App\Http\Controllers\SuperAdmin\AssessmentSessionController;
 use App\Http\Controllers\SuperAdmin\BusAssessmentController;
 use App\Http\Controllers\SuperAdmin\RouteController;
 
-// Redirect halaman utama
-// Redirect halaman utama berdasarkan status login
+// Halaman Utama
 Route::get('/', function () {
     if (Auth::check()) {
         return redirect()->route('superadmin.dashboard');
@@ -21,6 +22,7 @@ Route::get('/', function () {
 
     return redirect()->route('login');
 });
+
 // Authentication
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])
@@ -36,30 +38,16 @@ Route::middleware(['auth', 'role:Superadmin'])
     ->name('superadmin.')
     ->group(function () {
 
+        // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
         // Manajemen User
-        Route::get('/users', [UserController::class, 'index'])
-            ->name('users.index');
-
-        Route::get('/users/create', [UserController::class, 'create'])
-            ->name('users.create');
-
-        Route::post('/users', [UserController::class, 'store'])
-            ->name('users.store');
-
-        Route::get('/users/{user}/edit', [UserController::class, 'edit'])
-            ->name('users.edit');
-
-        Route::put('/users/{user}', [UserController::class, 'update'])
-            ->name('users.update');
+        Route::resource('users', UserController::class)
+            ->except(['show']);
 
         Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])
             ->name('users.status');
-
-        Route::delete('/users/{user}', [UserController::class, 'destroy'])
-            ->name('users.destroy');
 
         // Manajemen Operator
         Route::resource('operators', OperatorController::class)
@@ -68,7 +56,6 @@ Route::middleware(['auth', 'role:Superadmin'])
         Route::patch('/operators/{operator}/status', [OperatorController::class, 'toggleStatus'])
             ->name('operators.status');
 
-
         // Manajemen Kriteria
         Route::resource('criterias', CriteriaController::class)
             ->except(['show']);
@@ -76,8 +63,14 @@ Route::middleware(['auth', 'role:Superadmin'])
         Route::patch('/criterias/{criteria}/status', [CriteriaController::class, 'toggleStatus'])
             ->name('criterias.status');
 
+        // Manajemen Rute
+        Route::resource('routes', RouteController::class)
+            ->except(['show']);
+
+        Route::patch('/routes/{route}/status', [RouteController::class, 'toggleStatus'])
+            ->name('routes.status');
+
         // Manajemen Profil AHP
-        // AHP Profile
         Route::get('/ahp', [AhpProfileController::class, 'index'])
             ->name('ahp.index');
 
@@ -124,12 +117,6 @@ Route::middleware(['auth', 'role:Superadmin'])
         // Input Penilaian Bus
         Route::post('/assessments/{session}/scores', [BusAssessmentController::class, 'store'])
             ->name('assessments.scores.store');
-        // Manajemen Rute
-        Route::resource('routes', RouteController::class)
-            ->except(['show']);
-
-        Route::patch('/routes/{route}/status', [RouteController::class, 'toggleStatus'])
-            ->name('routes.status');
     });
 
 // Logout

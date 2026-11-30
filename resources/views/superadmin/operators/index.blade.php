@@ -5,91 +5,141 @@
 
 @section('content')
 <div class="container-fluid">
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3>Manajemen Operator</h3>
-            <p class="text-muted">Kelola data operator Suroboyo Bus.</p>
+            <h3 class="fw-bold mb-1">Manajemen Operator</h3>
+            <p class="text-muted mb-0">
+                Kelola data operator Suroboyo Bus.
+            </p>
         </div>
 
         <a href="{{ route('superadmin.operators.create') }}"
            class="btn btn-primary">
-            + Tambah Operator
+            <i class="bi bi-plus-lg"></i> Tambah Operator
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
-    <form method="GET" class="mb-3">
-        <div class="input-group">
-            <input type="text" name="search" class="form-control"
-                   placeholder="Cari operator..."
-                   value="{{ request('search') }}">
-            <button class="btn btn-outline-primary">Cari</button>
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    </form>
+    @endif
 
-    <div class="card">
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Operator</th>
-                        <th>Deskripsi</th>
-                        <th>Status</th>
-                        <th width="250">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($operators as $operator)
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <form action="{{ route('superadmin.operators.index') }}"
+                  method="GET" class="mb-4">
+
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Cari nama operator..."
+                            value="{{ request('search') }}"
+                        >
+                    </div>
+
+                    <div class="col-auto">
+                        <button class="btn btn-secondary">
+                            <i class="bi bi-search"></i> Cari
+                        </button>
+
+                        <a href="{{ route('superadmin.operators.index') }}"
+                           class="btn btn-light border">
+                            Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
                         <tr>
-                            <td>{{ $operators->firstItem() + $loop->index }}</td>
-                            <td>{{ $operator->operator_name }}</td>
-                            <td>{{ $operator->description ?? '-' }}</td>
-                            <td>
-                                <span class="badge bg-{{ $operator->status === 'active' ? 'success' : 'secondary' }}">
-                                    {{ ucfirst($operator->status) }}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="{{ route('superadmin.operators.edit', $operator->id) }}"
-                                   class="btn btn-sm btn-warning">Edit</a>
-
-                                <form action="{{ route('superadmin.operators.status', $operator->id) }}"
-                                      method="POST" class="d-inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button class="btn btn-sm btn-secondary">
-                                        {{ $operator->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}
-                                    </button>
-                                </form>
-
-                                <form action="{{ route('superadmin.operators.destroy', $operator->id) }}"
-                                      method="POST" class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus operator ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-danger">Hapus</button>
-                                </form>
-                            </td>
+                            <th>No</th>
+                            <th>Nama Operator</th>
+                            <th>Deskripsi</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center text-muted">
-                                Belum ada data operator.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
 
-            {{ $operators->links() }}
+                    <tbody>
+                        @forelse ($operators as $operator)
+                            <tr>
+                                <td>
+                                    {{ $operators->firstItem() + $loop->index }}
+                                </td>
+
+                                <td class="fw-semibold">
+                                    {{ $operator->operator_name }}
+                                </td>
+
+                                <td>
+                                    {{ $operator->description ?: '-' }}
+                                </td>
+
+                                <td>
+                                    @if ($operator->status === 'active')
+                                        <span class="badge bg-success">Aktif</span>
+                                    @else
+                                        <span class="badge bg-secondary">Nonaktif</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+
+                                        <a href="{{ route('superadmin.operators.edit', $operator->id) }}"
+                                           class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+
+                                        <form
+                                            action="{{ route('superadmin.operators.destroy', $operator->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus operator ini?')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i> Hapus
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center py-4 text-muted">
+                                    Belum ada data operator.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                {{ $operators->links() }}
+            </div>
+
         </div>
     </div>
 </div>
