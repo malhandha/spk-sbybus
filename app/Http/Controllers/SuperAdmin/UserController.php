@@ -179,4 +179,5 @@ public function destroy(User $user)
         ->with('success', 'Akun berhasil dihapus.');
 }
 
-}
+
+}           

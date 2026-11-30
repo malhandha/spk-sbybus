@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class LoginController extends Controller
 {
@@ -46,6 +47,13 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+
+        // LOG DEBUG: LOGIN BERHASIL
+        Log::info('LOGIN BERHASIL', [
+            'user_id' => Auth::id(),
+            'auth_check' => Auth::check(),
+            'session_id' => $request->session()->getId(),
+        ]);
 
         return redirect()->intended(
             route('superadmin.dashboard')
