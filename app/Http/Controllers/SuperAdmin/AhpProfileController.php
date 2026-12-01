@@ -23,16 +23,16 @@ class AhpProfileController extends Controller
     private function defaultMatrix(): array
     {
         return [
-            'C1_C2' => 4.243,
-            'C1_C3' => 4.243,
-            'C1_C4' => 5.196,
-            'C1_C5' => 4.000,
-            'C2_C3' => 1.732,
-            'C2_C4' => 4.583,
-            'C2_C5' => 1.155,
-            'C3_C4' => 1.633,
-            'C3_C5' => 1.414,
-            'C4_C5' => 1.414,
+            'C1_C2' => 0,
+            'C1_C3' => 0,
+            'C1_C4' => 0,
+            'C1_C5' => 0,
+            'C2_C3' => 0,
+            'C2_C4' => 0,
+            'C2_C5' => 0,
+            'C3_C4' => 0,
+            'C3_C5' => 0,
+            'C4_C5' => 0,
         ];
     }
 
