@@ -12,30 +12,12 @@ use App\Models\Criteria;
 use App\Services\SPK\AHPService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class AhpProfileController extends Controller
 {
     /**
-     * Matriks hasil penggabungan kedua vendor.
-     * Hanya nilai segitiga atas yang disimpan.
+     * Menampilkan daftar profil AHP.
      */
-    private function defaultMatrix(): array
-    {
-        return [
-            'C1_C2' => 0,
-            'C1_C3' => 0,
-            'C1_C4' => 0,
-            'C1_C5' => 0,
-            'C2_C3' => 0,
-            'C2_C4' => 0,
-            'C2_C5' => 0,
-            'C3_C4' => 0,
-            'C3_C5' => 0,
-            'C4_C5' => 0,
-        ];
-    }
-
     public function index()
     {
         $profiles = AhpProfile::with(['operator', 'route'])
@@ -46,6 +28,9 @@ class AhpProfileController extends Controller
         return view('superadmin.ahp.index', compact('profiles'));
     }
 
+    /**
+     * Form pembuatan profil AHP.
+     */
     public function create()
     {
         $operators = Operator::where('status', 'active')
@@ -62,6 +47,10 @@ class AhpProfileController extends Controller
         ));
     }
 
+    /**
+     * Menyimpan profil AHP baru.
+     * Matriks perbandingan sengaja dibiarkan kosong.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -85,57 +74,35 @@ class AhpProfileController extends Controller
             ],
         ]);
 
-        $criteria = Criteria::where('is_active', true)
-            ->orderBy('code')
-            ->get();
+        $criteriaCount = Criteria::where('is_active', true)->count();
 
-        if ($criteria->count() < 2) {
+        if ($criteriaCount < 2) {
             return back()
                 ->withInput()
                 ->with('error', 'Minimal harus ada dua kriteria aktif.');
         }
 
-        $profile = DB::transaction(function () use (
-            $validated,
-            $criteria
-        ) {
-            $profile = AhpProfile::create([
-                ...$validated,
-                'validation_status' => 'draft',
-                'consistency_ratio' => null,
-                'validated_at' => null,
-            ]);
+        $profile = AhpProfile::create([
+            ...$validated,
+            'validation_status' => 'draft',
+            'consistency_ratio' => null,
+            'validated_at' => null,
+        ]);
 
-            // Isi otomatis matriks awal untuk lima kriteria penelitian.
-            $defaults = $this->defaultMatrix();
-            $criteriaByCode = $criteria->keyBy('code');
-
-            foreach ($defaults as $pair => $value) {
-                [$codeA, $codeB] = explode('_', $pair);
-
-                if (
-                    !$criteriaByCode->has($codeA) ||
-                    !$criteriaByCode->has($codeB)
-                ) {
-                    continue;
-                }
-
-                AhpComparison::create([
-                    'profile_id' => $profile->id,
-                    'criterion_a_id' => $criteriaByCode[$codeA]->id,
-                    'criterion_b_id' => $criteriaByCode[$codeB]->id,
-                    'comparison_value' => $value,
-                ]);
-            }
-
-            return $profile;
-        });
+        // Tidak membuat data perbandingan secara otomatis.
+        // User akan mengisi matriks secara manual.
 
         return redirect()
             ->route('superadmin.ahp.comparisons', $profile)
-            ->with('success', 'Profil AHP berhasil dibuat. Periksa matriks awal sebelum menghitung.');
+            ->with(
+                'success',
+                'Profil AHP berhasil dibuat. Silakan isi matriks perbandingan kriteria.'
+            );
     }
 
+    /**
+     * Menampilkan detail profil AHP.
+     */
     public function show(AhpProfile $ahp)
     {
         $ahp->load([
@@ -151,6 +118,9 @@ class AhpProfileController extends Controller
         ]);
     }
 
+    /**
+     * Form edit profil AHP.
+     */
     public function edit(AhpProfile $ahp)
     {
         $operators = Operator::where('status', 'active')
@@ -168,6 +138,9 @@ class AhpProfileController extends Controller
         ]);
     }
 
+    /**
+     * Memperbarui profil AHP.
+     */
     public function update(Request $request, AhpProfile $ahp)
     {
         $validated = $request->validate([
@@ -185,15 +158,21 @@ class AhpProfileController extends Controller
                 'validated_at' => null,
             ]);
 
-            // Bobot lama tidak boleh dipakai setelah profil diubah.
+            // Bobot lama tidak boleh digunakan setelah profil diubah.
             $ahp->weights()->delete();
         });
 
         return redirect()
             ->route('superadmin.ahp.comparisons', $ahp)
-            ->with('success', 'Profil diperbarui. Silakan periksa matriks dan hitung ulang.');
+            ->with(
+                'success',
+                'Profil diperbarui. Silakan periksa matriks dan hitung ulang.'
+            );
     }
 
+    /**
+     * Menghapus profil AHP.
+     */
     public function destroy(AhpProfile $ahp)
     {
         if ($ahp->calculationRuns()->exists()) {
@@ -230,17 +209,24 @@ class AhpProfileController extends Controller
         foreach ($criteria as $i => $criterionA) {
             foreach ($criteria as $j => $criterionB) {
                 if ($i === $j) {
+                    // Diagonal selalu bernilai 1.
                     $matrix[$criterionA->id][$criterionB->id] = 1;
                 } elseif ($i < $j) {
                     $key = $criterionA->id . '_' . $criterionB->id;
+
+                    // Kosong jika belum pernah diisi.
                     $matrix[$criterionA->id][$criterionB->id] =
                         $saved[$key]->comparison_value ?? null;
                 } else {
                     $key = $criterionB->id . '_' . $criterionA->id;
+
                     $value = $saved[$key]->comparison_value ?? null;
 
+                    // Nilai kebalikan otomatis.
                     $matrix[$criterionA->id][$criterionB->id] =
-                        $value ? 1 / (float) $value : null;
+                        $value !== null && (float) $value > 0
+                            ? 1 / (float) $value
+                            : null;
                 }
             }
         }
@@ -264,6 +250,14 @@ class AhpProfileController extends Controller
             ->orderBy('code')
             ->get();
 
+        if ($criteria->count() < 2) {
+            return back()->with(
+                'error',
+                'Minimal dua kriteria aktif diperlukan.'
+            );
+        }
+
+        // Validasi semua pasangan kriteria wajib diisi.
         $rules = [];
 
         for ($i = 0; $i < $criteria->count(); $i++) {
@@ -280,10 +274,6 @@ class AhpProfileController extends Controller
         }
 
         $validated = $request->validate($rules);
-
-        if ($criteria->count() < 2) {
-            return back()->with('error', 'Minimal dua kriteria aktif diperlukan.');
-        }
 
         $matrix = [];
 
@@ -302,6 +292,7 @@ class AhpProfileController extends Controller
                 $b = $criteria[$j];
 
                 $key = $a->id . '_' . $b->id;
+
                 $value = (float) $validated['comparisons'][$key];
 
                 $matrix[$a->code][$b->code] = $value;
@@ -332,11 +323,13 @@ class AhpProfileController extends Controller
             $criteria,
             $result
         ) {
+            // Hapus perbandingan sebelumnya.
             $ahp->comparisons()->delete();
 
+            // Simpan perbandingan terbaru.
             AhpComparison::insert($comparisonsToSave);
 
-            // Hapus bobot sebelumnya agar tidak ada duplikasi.
+            // Hapus bobot sebelumnya.
             $ahp->weights()->delete();
 
             // Bobot hanya disimpan jika CR konsisten.
@@ -363,14 +356,16 @@ class AhpProfileController extends Controller
 
         return redirect()
             ->route('superadmin.ahp.result', $ahp)
-            ->with('success', $result['is_consistent']
-                ? 'Perhitungan AHP berhasil. Bobot berhasil disimpan.'
-                : 'Perhitungan selesai, tetapi CR lebih dari 0,10. Bobot belum disahkan.'
+            ->with(
+                'success',
+                $result['is_consistent']
+                    ? 'Perhitungan AHP berhasil. Bobot berhasil disimpan.'
+                    : 'Perhitungan selesai, tetapi CR lebih dari 0,10. Bobot belum disahkan.'
             );
     }
 
     /**
-     * Menampilkan hasil perhitungan.
+     * Menampilkan hasil perhitungan AHP.
      */
     public function result(AhpProfile $ahp, AHPService $ahpService)
     {
@@ -392,11 +387,16 @@ class AhpProfileController extends Controller
                     $matrix[$a->code][$b->code] = 1;
                 } elseif ($i < $j) {
                     $key = $a->id . '_' . $b->id;
+
                     $matrix[$a->code][$b->code] =
                         (float) ($comparisons[$key]->comparison_value ?? 1);
                 } else {
                     $key = $b->id . '_' . $a->id;
-                    $value = (float) ($comparisons[$key]->comparison_value ?? 1);
+
+                    $value = (float) (
+                        $comparisons[$key]->comparison_value ?? 1
+                    );
+
                     $matrix[$a->code][$b->code] = 1 / $value;
                 }
             }
@@ -404,12 +404,21 @@ class AhpProfileController extends Controller
 
         $result = null;
 
-        if ($ahp->comparisons()->count() ===
-            ($criteria->count() * ($criteria->count() - 1)) / 2) {
+        $expectedComparisons =
+            ($criteria->count() * ($criteria->count() - 1)) / 2;
+
+        if (
+            $ahp->comparisons()->count() === $expectedComparisons &&
+            $expectedComparisons > 0
+        ) {
             $result = $ahpService->calculateWeights($matrix);
         }
 
-        $ahp->load(['operator', 'route', 'weights.criterion']);
+        $ahp->load([
+            'operator',
+            'route',
+            'weights.criterion',
+        ]);
 
         return view('superadmin.ahp.result', compact(
             'ahp',

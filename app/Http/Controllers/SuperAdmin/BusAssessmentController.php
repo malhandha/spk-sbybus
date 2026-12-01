@@ -6,14 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\AssessmentSession;
 use App\Models\Bus;
 use App\Models\BusAssessment;
-use App\Models\BusAssessmentHistory;
 use App\Models\Criteria;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class BusAssessmentController extends Controller
 {
+    /**
+     * Memastikan bus sesuai dengan operator,
+     * rute, dan tipe kendaraan pada sesi penilaian.
+     */
     private function getBus(AssessmentSession $session, Bus $bus): Bus
     {
         abort_unless(
@@ -26,17 +28,9 @@ class BusAssessmentController extends Controller
         return $bus;
     }
 
-    private function getLabel(Criteria $criterion, $score): ?string
-    {
-        if ($score === null || $criterion->input_type !== 'scale') {
-            return null;
-        }
-
-        return $criterion->scale_labels[(string) (int) $score]
-            ?? $criterion->scale_labels[(int) $score]
-            ?? null;
-    }
-
+    /**
+     * Menampilkan detail penilaian bus.
+     */
     public function show(AssessmentSession $session, Bus $bus)
     {
         $bus = $this->getBus($session, $bus);
@@ -58,6 +52,9 @@ class BusAssessmentController extends Controller
         ));
     }
 
+    /**
+     * Form edit penilaian bus.
+     */
     public function edit(AssessmentSession $session, Bus $bus)
     {
         $bus = $this->getBus($session, $bus);
@@ -79,16 +76,27 @@ class BusAssessmentController extends Controller
         ));
     }
 
-    public function store(Request $request, AssessmentSession $session, Bus $bus)
-    {
+    /**
+     * Menyimpan atau memperbarui penilaian bus.
+     */
+    public function store(
+        Request $request,
+        AssessmentSession $session,
+        Bus $bus
+    ) {
         $bus = $this->getBus($session, $bus);
 
         $criteria = Criteria::where('is_active', true)
             ->orderBy('code')
             ->get();
 
-        abort_if($criteria->isEmpty(), 422, 'Belum ada kriteria aktif.');
+        abort_if(
+            $criteria->isEmpty(),
+            422,
+            'Belum ada kriteria aktif.'
+        );
 
+        // Validasi nilai penilaian.
         $rules = [];
 
         foreach ($criteria as $criterion) {
@@ -128,39 +136,8 @@ class BusAssessmentController extends Controller
             foreach ($criteria as $criterion) {
                 $input = $validated['scores'][$criterion->id];
 
-                $newScore = (float) $input['score'];
-                $newNotes = $input['notes'] ?? null;
-
-                $assessment = BusAssessment::where('session_id', $session->id)
-                    ->where('bus_id', $bus->id)
-                    ->where('criterion_id', $criterion->id)
-                    ->lockForUpdate()
-                    ->first();
-
-                $oldScore = $assessment?->score;
-                $oldNotes = $assessment?->notes;
-
-                $changed = !$assessment ||
-                    (float) $oldScore !== $newScore ||
-                    $oldNotes !== $newNotes;
-
-                if (!$changed) {
-                    continue;
-                }
-
-                BusAssessmentHistory::create([
-                    'session_id' => $session->id,
-                    'bus_id' => $bus->id,
-                    'criterion_id' => $criterion->id,
-                    'changed_by' => Auth::id(),
-                    'old_score' => $oldScore,
-                    'new_score' => $newScore,
-                    'old_label' => $this->getLabel($criterion, $oldScore),
-                    'new_label' => $this->getLabel($criterion, $newScore),
-                    'old_notes' => $oldNotes,
-                    'new_notes' => $newNotes,
-                    'changed_at' => now(),
-                ]);
+                $score = (float) $input['score'];
+                $notes = $input['notes'] ?? null;
 
                 BusAssessment::updateOrCreate(
                     [
@@ -169,35 +146,21 @@ class BusAssessmentController extends Controller
                         'criterion_id' => $criterion->id,
                     ],
                     [
-                        'score' => $newScore,
-                        'notes' => $newNotes,
+                        'score' => $score,
+                        'notes' => $notes,
                     ]
                 );
             }
         });
 
         return redirect()
-            ->route('superadmin.assessments.buses.show', [$session, $bus])
-            ->with('success', 'Penilaian bus berhasil disimpan.');
-    }
-
-    public function history(AssessmentSession $session, Bus $bus)
-    {
-        $bus = $this->getBus($session, $bus);
-
-        $histories = BusAssessmentHistory::with([
-                'criterion',
-                'changedBy',
-            ])
-            ->where('session_id', $session->id)
-            ->where('bus_id', $bus->id)
-            ->latest('changed_at')
-            ->paginate(20);
-
-        return view('superadmin.assessments.bus-history', compact(
-            'session',
-            'bus',
-            'histories'
-        ));
+            ->route(
+                'superadmin.assessments.buses.show',
+                [$session, $bus]
+            )
+            ->with(
+                'success',
+                'Penilaian bus berhasil disimpan.'
+            );
     }
 }
