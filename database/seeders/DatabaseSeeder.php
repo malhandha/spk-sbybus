@@ -13,6 +13,11 @@ class DatabaseSeeder extends Seeder
             CriteriaSeeder::class,
             VehicleModelSeeder::class,
             VehicleTypeSeeder::class,
+            OperatorSeeder::class,
+            RouteSeeder::class,
+            BusSeeder::class,
+            AssessmentSessionSeeder::class,
+            BusAssessmentSeeder::class,
         ]);
     }
 }

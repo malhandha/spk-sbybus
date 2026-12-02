@@ -51,11 +51,24 @@ class AssessmentSessionController extends Controller
             ->orderBy('route_code')
             ->get();
 
-            $vehicleTypes = config('vehicle_types');
+        // Ambil kombinasi operator, rute, dan tipe kendaraan
+        // yang benar-benar memiliki bus aktif.
+        $vehicleTypesByCombination = Bus::where('status', 'active')
+            ->select('operator_id', 'route_id', 'vehicle_type')
+            ->distinct()
+            ->get()
+            ->groupBy(function ($bus) {
+                return $bus->operator_id . '_' . $bus->route_id;
+            })
+            ->map(function ($buses) {
+                return $buses->pluck('vehicle_type')
+                    ->unique()
+                    ->values();
+            });
 
         return view(
-            'superadmin.assessment-sessions.create',
-            compact('operators', 'routes', 'vehicleTypes')
+            'superadmin.assessments.create',
+            compact('operators', 'routes', 'vehicleTypesByCombination')
         );
     }
 
@@ -108,28 +121,42 @@ class AssessmentSessionController extends Controller
             'calculationRuns',
         ]);
 
-        // Mengambil bus aktif sesuai operator, rute, dan jenis kendaraan.
-        $buses = Bus::with('vehicleModel')
+        // Ambil ID bus yang memang sudah menjadi alternatif
+        // dalam sesi penilaian ini.
+        $busIds = BusAssessment::where('session_id', $session->id)
+            ->distinct()
+            ->pluck('bus_id');
+
+        // Jika sesi belum memiliki penilaian sama sekali,
+        // gunakan seluruh bus aktif sesuai kombinasi sesi.
+        $busQuery = Bus::with('vehicleModel')
             ->where('operator_id', $session->operator_id)
             ->where('route_id', $session->route_id)
             ->where('vehicle_type', $session->vehicle_type)
-            ->where('status', 'active')
+            ->where('status', 'active');
+
+        if ($busIds->isNotEmpty()) {
+            $busQuery->whereIn('id', $busIds);
+        }
+
+        $buses = $busQuery
             ->orderBy('bus_code')
             ->get();
 
-        // Mengambil seluruh kriteria aktif.
+        // Gunakan hanya kriteria penelitian C1 sampai C5.
         $criteria = Criteria::where('is_active', true)
+            ->whereIn('code', ['C1', 'C2', 'C3', 'C4', 'C5'])
             ->orderBy('code')
             ->get();
 
-        // Mengambil nilai penilaian yang sudah tersimpan.
+        // Ambil penilaian yang sudah tersimpan.
         $assessments = BusAssessment::where('session_id', $session->id)
             ->get()
             ->keyBy(function ($item) {
                 return $item->bus_id . '_' . $item->criterion_id;
             });
 
-        // Menghitung progres penilaian.
+        // Hitung progres penilaian.
         $totalRequired = $buses->count() * $criteria->count();
 
         $totalFilled = $assessments->filter(function ($item) use ($buses, $criteria) {
@@ -137,6 +164,7 @@ class AssessmentSessionController extends Controller
                 && $criteria->contains('id', $item->criterion_id);
         })->count();
 
+        // Ambil profil AHP sesuai kombinasi sesi.
         $ahpProfiles = AhpProfile::withCount('weights')
             ->where('operator_id', $session->operator_id)
             ->where('route_id', $session->route_id)

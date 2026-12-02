@@ -115,6 +115,9 @@ Route::middleware(['auth', 'role:Superadmin'])
         Route::get('/assessments', [AssessmentSessionController::class, 'index'])
             ->name('assessments.index');
 
+        Route::delete('/assessments/{session}', [AssessmentSessionController::class,  'destroy'])
+            ->name('assessments.destroy');
+
         Route::get('/assessments/create', [AssessmentSessionController::class, 'create'])
             ->name('assessments.create');
 
