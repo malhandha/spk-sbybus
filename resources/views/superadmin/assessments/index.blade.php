@@ -9,7 +9,11 @@
 @endsection
 
 @section('content')
-
+@if(session('error'))
+<div class="alert alert-danger">
+    {{ session('error') }}
+</div>
+@endif
 @if(session('success'))
 <div class="alert alert-success">{{ session('success') }}</div>
 @endif
@@ -56,12 +60,36 @@
                         <td>{{ $session->vehicle_type }}</td>
                         <td>{{ $session->assessed_at->format('d/m/Y') }}</td>
                         <td>{{ $session->assessments_count }}</td>
+
                         <td>
-                            <a href="{{ route('superadmin.assessments.show', $session) }}"
-                                class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-eye"></i> Detail
-                            </a>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{{ route('superadmin.assessments.show', $session) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i> Detail / Edit
+                                </a>
+
+                                @if($session->assessments_count == 0 && $session->calculation_runs_count == 0)
+                                <form action="{{ route('superadmin.assessments.destroy', $session) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Yakin ingin menghapus sesi {{ $session->assessment_name }}? Tindakan ini tidak dapat dibatalkan.')">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </form>
+                                @else
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    disabled
+                                    title="Sesi sudah memiliki penilaian atau riwayat perhitungan">
+                                    <i class="fas fa-lock"></i> Hapus
+                                </button>
+                                @endif
+                            </div>
                         </td>
+
                     </tr>
                     @empty
                     <tr>

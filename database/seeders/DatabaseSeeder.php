@@ -11,6 +11,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SuperAdminSeeder::class,
             CriteriaSeeder::class,
+            VehicleModelSeeder::class,
+            VehicleTypeSeeder::class,
+            OperatorSeeder::class,
+            RouteSeeder::class,
+            BusSeeder::class,
+            AssessmentSessionSeeder::class,
+            BusAssessmentSeeder::class,
         ]);
     }
 }

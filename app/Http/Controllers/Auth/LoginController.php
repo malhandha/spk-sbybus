@@ -31,23 +31,9 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
-        $user = Auth::user();
-
-        if ($user->role?->name !== 'Superadmin') {
-            Auth::logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return back()
-                ->withErrors([
-                    'email' => 'Akun ini tidak memiliki akses Superadmin.',
-                ])
-                ->onlyInput('email');
-        }
-
         $request->session()->regenerate();
 
+<<<<<<< HEAD
         // LOG DEBUG: LOGIN BERHASIL
         Log::info('LOGIN BERHASIL', [
             'user_id' => Auth::id(),
@@ -58,6 +44,9 @@ class LoginController extends Controller
         return redirect()->intended(
             route('superadmin.dashboard')
         );
+=======
+        return redirect()->intended(route('dashboard'));
+>>>>>>> yudha
     }
 
     public function logout(Request $request)

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -11,26 +10,26 @@
             </p>
         </div>
         <a href="{{ route('superadmin.ahp.index') }}"
-           class="btn btn-secondary">Kembali</a>
+            class="btn btn-secondary">Kembali</a>
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+    <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
+    <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger">
-            <strong>Periksa input berikut:</strong>
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert alert-danger">
+        <strong>Periksa input berikut:</strong>
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
     @endif
 
     <div class="alert alert-info">
@@ -43,7 +42,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <form action="{{ route('superadmin.ahp.calculate', $ahp) }}"
-                  method="POST">
+                method="POST">
                 @csrf
 
                 <div class="table-responsive">
@@ -52,53 +51,52 @@
                             <tr>
                                 <th>Kriteria</th>
                                 @foreach($criteria as $criterion)
-                                    <th>{{ $criterion->code }}</th>
+                                <th>{{ $criterion->code }}</th>
                                 @endforeach
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($criteria as $i => $row)
-                                <tr>
-                                    <th class="table-light text-start">
-                                        {{ $row->code }} - {{ $row->criterion_name }}
-                                    </th>
+                            <tr>
+                                <th class="table-light text-start">
+                                    {{ $row->code }} - {{ $row->criterion_name }}
+                                </th>
 
-                                    @foreach($criteria as $j => $column)
-                                        <td style="min-width: 115px">
-                                            @if($i === $j)
-                                                <span class="fw-bold">1</span>
-                                            @elseif($i < $j)
-                                                @php
-                                                    $key = $row->id . '_' . $column->id;
-                                                    $value = old(
-                                                        'comparisons.' . $key,
-                                                        $matrix[$row->id][$column->id]
-                                                    );
-                                                @endphp
+                                @foreach($criteria as $j => $column)
+                                <td style="min-width: 115px">
+                                    @if($i === $j)
+                                    <span class="fw-bold">1</span>
+                                    @elseif($i < $j)
+                                        @php
+                                        $key=$row->id . '_' . $column->id;
+                                        $value = old(
+                                        'comparisons.' . $key,
+                                        $matrix[$row->id][$column->id]
+                                        );
+                                        @endphp
 
-                                                <input
-                                                    type="number"
-                                                    name="comparisons[{{ $key }}]"
-                                                    class="form-control text-center"
-                                                    value="{{ $value }}"
-                                                    min="0.000001"
-                                                    max="100000"
-                                                    step="any"
-                                                    required
-                                                >
-                                            @else
-                                                @php
-                                                    $value = $matrix[$row->id][$column->id];
-                                                @endphp
-                                                <span class="text-muted">
-                                                    {{ $value !== null
+                                        <input
+                                            type="number"
+                                            name="comparisons[{{ $key }}]"
+                                            class="form-control text-center"
+                                            value="{{ $value }}"
+                                            min="0.000001"
+                                            max="100000"
+                                            step="any"
+                                            required>
+                                        @else
+                                        @php
+                                        $value = $matrix[$row->id][$column->id];
+                                        @endphp
+                                        <span class="text-muted">
+                                            {{ $value !== null
                                                         ? number_format((float)$value, 4)
                                                         : '-' }}
-                                                </span>
-                                            @endif
-                                        </td>
-                                    @endforeach
-                                </tr>
+                                        </span>
+                                        @endif
+                                </td>
+                                @endforeach
+                            </tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -115,7 +113,7 @@
                 </div>
 
                 <button class="btn btn-primary"
-                        onclick="return confirm('Simpan matriks dan hitung AHP sekarang?')">
+                    onclick="return confirm('Simpan matriks dan hitung AHP sekarang?')">
                     Simpan Matriks dan Hitung AHP
                 </button>
             </form>

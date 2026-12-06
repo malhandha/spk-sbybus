@@ -1,172 +1,239 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Penilaian')
-@section('page-title', 'Detail Penilaian')
-
-@section('page-heading')
-<h4>Detail Sesi Penilaian</h4>
-<p>Masukkan nilai setiap bus berdasarkan kriteria maintenance.</p>
-@endsection
-
 @section('content')
-
-@if(session('success'))
-<div class="alert alert-success">{{ session('success') }}</div>
-@endif
-
-@if(session('error'))
-<div class="alert alert-danger">{{ session('error') }}</div>
-@endif
-
-@if($errors->any())
-<div class="alert alert-danger">
-    <strong>Penilaian belum berhasil disimpan.</strong>
-    <ul class="mb-0 mt-2">
-        @foreach($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
-
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-            <div>
-                <h5 class="fw-bold mb-3">
-                    {{ $session->assessment_name ?? 'Penilaian Armada' }}
-                </h5>
-
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <small class="text-muted">Operator</small>
-                        <div class="fw-semibold">{{ $session->operator->operator_name }}</div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Rute</small>
-                        <div class="fw-semibold">
-                            {{ $session->route->route_code }} - {{ $session->route->route_name }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Tipe Kendaraan</small>
-                        <div class="fw-semibold">{{ $session->vehicle_type }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <a href="{{ route('superadmin.assessments.index') }}"
-                class="btn btn-outline-secondary btn-sm">
-                Kembali
-            </a>
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>{{ $session->assessment_name }}</h3>
+            <p class="text-muted mb-0">
+                {{ $session->operator->operator_name }} |
+                {{ $session->route->route_code }} |
+                {{ $session->vehicle_type }}
+            </p>
         </div>
+
+        <a href="{{ route('superadmin.assessments.index') }}"
+            class="btn btn-secondary">Kembali</a>
     </div>
-</div>
 
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body">
-        <div class="d-flex justify-content-between mb-2">
-            <strong>Progres Penilaian</strong>
-            <span>{{ $totalFilled }} / {{ $totalRequired }}</span>
-        </div>
+    @if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
 
-        <div class="progress-bar"
-            role="progressbar"
-            style="width: {{ $totalRequired > 0 ? min(100, ($totalFilled / $totalRequired) * 100) : 0 }}%">
-        </div>
-    </div>
-</div>
+    @if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
-@if($buses->isEmpty())
-<div class="alert alert-warning">
-    <i class="fas fa-info-circle me-2"></i>
-    Belum ada bus aktif untuk operator, rute, dan tipe kendaraan pada sesi ini.
-    Tambahkan data bus terlebih dahulu sebelum melakukan penilaian.
-</div>
-@elseif($criteria->isEmpty())
-<div class="alert alert-warning">
-    Belum ada kriteria aktif untuk penilaian.
-</div>
-@else
+    @php
+    $percentage = $totalRequired > 0
+    ? round(($totalFilled / $totalRequired) * 100)
+    : 0;
+    @endphp
 
-<form action="{{ route('superadmin.assessments.scores.store', $session) }}"
-    method="POST">
-    @csrf
-
-    @foreach($buses as $bus)
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-            <strong>
-                <i class="fas fa-bus me-2 text-primary"></i>
-                {{ $bus->bus_code }}
-            </strong>
-            <span class="text-muted small ms-2">
-                {{ $bus->vehicle_type }}
-            </span>
-        </div>
-
+    <div class="card mb-4">
         <div class="card-body">
-            <div class="row g-3">
-                @foreach($criteria as $criterion)
-                @php
-                $key = $bus->id . '_' . $criterion->id;
-                $existing = $assessments->get($key);
-                @endphp
-
-                <div class="col-md-6">
-                    <label class="form-label fw-semibold">
-                        {{ $criterion->code }} - {{ $criterion->criterion_name }}
-                    </label>
-
-                    <select
-                        name="scores[{{ $bus->id }}][{{ $criterion->id }}]"
-                        class="form-select"
-                        required>
-
-                        <option value="">Pilih Nilai</option>
-
-                        @foreach(range(1, 5) as $score)
-                        <option value="{{ $score }}"
-                            @selected(old( "scores.{$bus->id}.{$criterion->id}" ,
-                            $existing?->score
-                            ) == $score)>
-                            {{ $score }}
-                        </option>
-                        @endforeach
-                    </select>
-
-                    <small class="text-muted">
-                        {{ $criterion->attribute === 'cost'
-                                    ? 'Nilai rendah = prioritas maintenance lebih tinggi.'
-                                    : 'Nilai tinggi = prioritas maintenance lebih tinggi.' }}
-                    </small>
-
-                    <input
-                        type="text"
-                        name="notes[{{ $bus->id }}][{{ $criterion->id }}]"
-                        class="form-control form-control-sm mt-2"
-                        placeholder="Catatan (opsional)"
-                        value="{{ old(
-                                    "notes.{$bus->id}.{$criterion->id}",
-                                    $existing?->notes
-                                ) }}">
-                </div>
-                @endforeach
+            <div class="d-flex justify-content-between">
+                <strong>Kelengkapan Penilaian</strong>
+                <strong>{{ $percentage }}%</strong>
             </div>
+
+            <div class="progress mt-2" style="height: 12px">
+                <div class="progress-bar"
+                    role="progressbar"
+                    style="width: {{ $percentage }}%">
+                </div>
+            </div>
+
+            <small class="text-muted mt-2 d-block">
+                {{ $totalFilled }} dari {{ $totalRequired }} nilai telah diisi.
+            </small>
         </div>
     </div>
-    @endforeach
 
-    <div class="d-flex justify-content-end mb-4">
-        <button type="submit" class="btn btn-primary">
-            <i class="fas fa-save me-1"></i>
-            Simpan Seluruh Penilaian
-        </button>
+    
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Perhitungan Prioritas Maintenance</strong>
     </div>
-</form>
 
-@endif
+    <div class="card-body">
+        <p class="text-muted">
+            Pilih profil AHP yang sudah dihitung dan memiliki nilai
+            Consistency Ratio (CR) maksimal 0,10.
+        </p>
 
+        @if($ahpProfiles->isEmpty())
+            <div class="alert alert-warning mb-0">
+                Belum ada profil AHP konsisten yang sesuai dengan
+                operator, rute, dan jenis kendaraan sesi ini.
+
+                <a href="{{ route('superadmin.ahp.index') }}"
+                   class="alert-link">
+                    Buka Manajemen AHP
+                </a>
+            </div>
+        @else
+            <form
+                action="{{ route('superadmin.assessments.calculate', $session) }}"
+                method="POST"
+                onsubmit="return confirm('Gunakan profil AHP yang dipilih untuk menghitung TOPSIS?')"
+            >
+                @csrf
+
+                <div class="row align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label">
+                            Pilih Profil AHP
+                        </label>
+
+                        <select name="profile_id"
+                                class="form-select"
+                                required>
+                            <option value="">-- Pilih Profil AHP --</option>
+
+                            @foreach($ahpProfiles as $profile)
+                                <option value="{{ $profile->id }}"
+                                    @selected(old('profile_id') == $profile->id)>
+                                    {{ $profile->profile_name }}
+                                    | CR:
+                                    {{ rtrim(rtrim(number_format((float) $profile->consistency_ratio, 4, '.', ''), '0'), '.') }}
+                                    | {{ $profile->weights_count }} Bobot
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mt-3 mt-md-0">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-calculator"></i>
+                            Hitung TOPSIS
+                        </button>
+                    </div>
+                </div>
+            </form>
+        @endif
+    </div>
+</div>
+
+
+    @if($session->calculationRuns->isNotEmpty())
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Riwayat Hasil Perhitungan</strong>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal Perhitungan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($session->calculationRuns->sortByDesc('calculated_at') as $index => $run)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $run->calculated_at?->format('d/m/Y H:i') }}</td>
+                        <td>
+                            <span class="badge bg-success">
+                                {{ ucfirst($run->calculation_status) }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ route('superadmin.assessments.results.show', [$session, $run]) }}"
+                                class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Lihat Hasil
+                            </a>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Daftar Armada</strong>
+            <span class="badge bg-primary">{{ $buses->count() }} Bus</span>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode Bus</th>
+                        <th>Model</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($buses as $index => $bus)
+                    @php
+                    $filled = $assessments->filter(
+                    fn($item) => $item->bus_id == $bus->id
+                    )->count();
+
+                    $complete = $criteria->count() > 0 &&
+                    $filled >= $criteria->count();
+                    @endphp
+
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td><strong>{{ $bus->bus_code }}</strong></td>
+                        <td>{{ $bus->vehicleModel->model_name ?? '-' }}</td>
+                        <td>
+                            {{ min($filled, $criteria->count()) }}/{{ $criteria->count() }}
+                        </td>
+                        <td>
+                            @if($complete)
+                            <span class="badge bg-success">Lengkap</span>
+                            @else
+                            <span class="badge bg-warning text-dark">Belum Lengkap</span>
+                            @endif
+                        </td>
+                        <td>
+
+                            <div class="d-flex align-items-center gap-1 flex-nowrap">
+                                <a href="{{ route('superadmin.assessments.buses.show', [$session, $bus]) }}"
+                                    class="btn btn-sm btn-info"
+                                    title="Detail"
+                                    aria-label="Detail">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <a href="{{ route('superadmin.assessments.buses.edit', [$session, $bus]) }}"
+                                    class="btn btn-sm btn-warning"
+                                    title="Edit Penilaian"
+                                    aria-label="Edit Penilaian">
+                                    <i class="fas fa-pencil-alt"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                    @endforeach
+
+                    @if($buses->isEmpty())
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Tidak ada bus aktif pada sesi ini.
+                        </td>
+                    </tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 @endsection

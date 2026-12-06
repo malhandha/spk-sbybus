@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
+<<<<<<< HEAD
     public function handle(
         Request $request,
         Closure $next,
@@ -22,6 +23,15 @@ class RoleMiddleware
         ]);
     
         if ($request->user()?->role?->name !== $role) {
+=======
+    public function handle(Request $request, Closure $next, string $role): Response
+    {
+        $allowedRoles = array_map('trim', explode(',', $role));
+
+        $userRole = $request->user()?->role?->name;
+
+        if (!$userRole || !in_array($userRole, $allowedRoles, true)) {
+>>>>>>> yudha
             abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
         }
     

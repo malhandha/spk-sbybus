@@ -7,7 +7,11 @@
 <div class="container-fluid">
 
     <div class="mb-4">
+<<<<<<< HEAD
         <h3>Edit Akun</h3>
+=======
+        <h3 class="text-bold">Edit Akun</h3>
+>>>>>>> yudha
         <p class="text-muted">Perbarui informasi akun pengguna.</p>
     </div>
 
