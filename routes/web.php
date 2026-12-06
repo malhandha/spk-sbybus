@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 
+use App\Http\Controllers\RoleDashboardController;
+
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+
 use App\Http\Controllers\SuperAdmin\UserController;
 use App\Http\Controllers\SuperAdmin\OperatorController;
 use App\Http\Controllers\SuperAdmin\CriteriaController;
@@ -53,6 +57,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    // DASHBOARD USER
+    Route::get('/dashboard/user', [RoleDashboardController::class, 'user'])
+        ->middleware('role:User')
+        ->name('dashboard.user');
+
+    // DASHBOARD MANAGER
+    Route::get('/dashboard/manager', [RoleDashboardController::class, 'manager'])
+        ->middleware('role:Manager')
+        ->name('dashboard.manager');
+
+    // DASHBOARD KEPALA CABANG
+    Route::get('/dashboard/kepala-cabang', [RoleDashboardController::class, 'kepalaCabang'])
+        ->middleware('role:Kepala Cabang')
+        ->name('dashboard.kepala-cabang');
+
     Route::post('/logout', [LoginController::class, 'logout'])
         ->name('logout');
 
@@ -67,6 +86,10 @@ Route::middleware(['auth', 'role:Admin'])
     ->prefix('superadmin')
     ->name('superadmin.')
     ->group(function () {
+
+        // DASHBOARD SUPER ADMIN
+        Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])
+            ->name('dashboard');    
 
         // MANAJEMEN USER
 

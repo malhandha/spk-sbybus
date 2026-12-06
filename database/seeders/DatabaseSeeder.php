@@ -9,12 +9,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            OperatorSeeder::class,
+            RouteSeeder::class,
             SuperAdminSeeder::class,
             CriteriaSeeder::class,
             VehicleModelSeeder::class,
             VehicleTypeSeeder::class,
-            OperatorSeeder::class,
-            RouteSeeder::class,
             BusSeeder::class,
             AssessmentSessionSeeder::class,
             BusAssessmentSeeder::class,

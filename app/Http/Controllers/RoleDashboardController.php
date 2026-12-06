@@ -33,7 +33,7 @@ class RoleDashboardController extends Controller
             'total_calculations' => $runs->count(),
         ];
 
-        return view('dashboards.role', [
+        return view('dashboard.role', [
             'roleTitle' => 'Dashboard User',
             'operatorName' => null,
             'statistics' => $statistics,
@@ -72,7 +72,7 @@ class RoleDashboardController extends Controller
             'total_calculations' => $runs->count(),
         ];
 
-        return view('dashboards.role', [
+        return view('dashboard.role', [
             'roleTitle' => 'Dashboard Manager',
             'operatorName' => $user->operator?->operator_name ?? '-',
             'statistics' => $statistics,
@@ -92,7 +92,7 @@ class RoleDashboardController extends Controller
         $operatorId = $user->operator_id;
 
         if (!$operatorId) {
-            return view('dashboards.role', [
+            return view('dashboard.role', [
                 'roleTitle' => 'Dashboard Kepala Cabang',
                 'operatorName' => null,
                 'statistics' => [
@@ -122,7 +122,7 @@ class RoleDashboardController extends Controller
             'total_calculations' => $runs->count(),
         ];
 
-        return view('dashboards.role', [
+        return view('dashboard.role', [
             'roleTitle' => 'Dashboard Kepala Cabang',
             'operatorName' => $user->operator?->operator_name ?? '-',
             'statistics' => $statistics,
