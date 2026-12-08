@@ -335,30 +335,24 @@
     @auth
 
         
-@php
-    $roleName = auth()->user()->role?->name ?? '';
+    @php
+    // 1. Ambil nama role dari user yang sedang login
+    $roleName = trim(auth()->user()?->role?->name ?? '');
 
-    /*
-    |--------------------------------------------------------------------------
-    | MENU BERDASARKAN ROLE
-    |--------------------------------------------------------------------------
-    | Semua role menggunakan route dashboard yang sama.
-    | Menu fitur menggunakan route yang sudah tersedia.
-    */
-
+    // 2. Daftar menu berdasarkan role
     $menus = [
 
         // =========================================================
-        // ADMIN
+        // SUPERADMIN / ADMIN
         // =========================================================
-        'Admin' => [
+        'Superadmin' => [
             [
                 'section' => 'MENU UTAMA',
                 'items' => [
                     [
                         'label' => 'Dashboard',
-                        'route' => 'dashboard',
-                        'active' => 'dashboard',
+                        'route' => 'superadmin.dashboard',
+                        'active' => 'superadmin.dashboard',
                         'icon' => 'fas fa-house',
                     ],
                     [
@@ -403,34 +397,10 @@
                         'icon' => 'fas fa-scale-balanced',
                     ],
                     [
-                        'label' => 'Penilaian Bus',
+                        'label' => 'Penilaian & Perhitungan SPK',
                         'route' => 'superadmin.assessments.index',
                         'active' => 'superadmin.assessments.*',
                         'icon' => 'fas fa-clipboard-list',
-                    ],
-                    [
-                        'label' => 'Perhitungan SPK',
-                        'route' => 'superadmin.calculations.index',
-                        'active' => 'superadmin.calculations.*',
-                        'icon' => 'fas fa-calculator',
-                    ],
-                    [
-                        'label' => 'Hasil Ranking',
-                        'route' => 'superadmin.results.index',
-                        'active' => 'superadmin.results.*',
-                        'icon' => 'fas fa-ranking-star',
-                    ],
-                    [
-                        'label' => 'Riwayat Perhitungan',
-                        'route' => 'superadmin.history.index',
-                        'active' => 'superadmin.history.*',
-                        'icon' => 'fas fa-clock-rotate-left',
-                    ],
-                    [
-                        'label' => 'Reporting',
-                        'route' => 'superadmin.reporting.index',
-                        'active' => 'superadmin.reporting.*',
-                        'icon' => 'fas fa-file-alt',
                     ],
                 ],
             ],
@@ -445,8 +415,8 @@
                 'items' => [
                     [
                         'label' => 'Dashboard',
-                        'route' => 'dashboard',
-                        'active' => 'dashboard',
+                        'route' => 'dashboard.user',
+                        'active' => 'dashboard.user',
                         'icon' => 'fas fa-house',
                     ],
                     [
@@ -468,27 +438,15 @@
                 'items' => [
                     [
                         'label' => 'Dashboard',
-                        'route' => 'dashboard',
-                        'active' => 'dashboard',
+                        'route' => 'dashboard.manager',
+                        'active' => 'dashboard.manager',
                         'icon' => 'fas fa-house',
                     ],
                     [
                         'label' => 'Hasil Ranking',
-                        'route' => 'superadmin.results.index',
-                        'active' => 'superadmin.results.*',
+                        'route' => 'superadmin.assessments.index',
+                        'active' => 'superadmin.assessments.*',
                         'icon' => 'fas fa-ranking-star',
-                    ],
-                    [
-                        'label' => 'Riwayat Perhitungan',
-                        'route' => 'superadmin.history.index',
-                        'active' => 'superadmin.history.*',
-                        'icon' => 'fas fa-clock-rotate-left',
-                    ],
-                    [
-                        'label' => 'Reporting',
-                        'route' => 'superadmin.reporting.index',
-                        'active' => 'superadmin.reporting.*',
-                        'icon' => 'fas fa-file-alt',
                     ],
                 ],
             ],
@@ -503,27 +461,15 @@
                 'items' => [
                     [
                         'label' => 'Dashboard',
-                        'route' => 'dashboard',
-                        'active' => 'dashboard',
+                        'route' => 'dashboard.kepala-cabang',
+                        'active' => 'dashboard.kepala-cabang',
                         'icon' => 'fas fa-house',
                     ],
                     [
                         'label' => 'Hasil Ranking',
-                        'route' => 'superadmin.results.index',
-                        'active' => 'superadmin.results.*',
+                        'route' => 'superadmin.assessments.index',
+                        'active' => 'superadmin.assessments.*',
                         'icon' => 'fas fa-ranking-star',
-                    ],
-                    [
-                        'label' => 'Riwayat Perhitungan',
-                        'route' => 'superadmin.history.index',
-                        'active' => 'superadmin.history.*',
-                        'icon' => 'fas fa-clock-rotate-left',
-                    ],
-                    [
-                        'label' => 'Reporting',
-                        'route' => 'superadmin.reporting.index',
-                        'active' => 'superadmin.reporting.*',
-                        'icon' => 'fas fa-file-alt',
                     ],
                 ],
             ],
@@ -531,8 +477,9 @@
 
     ];
 
-    // Ambil menu sesuai role pengguna yang sedang login.
-    $visibleGroups = $menus[$roleName] ?? [];
+    // 3. Samakan jika di database tersimpan sebagai 'Admin'
+    $menuKey = ($roleName === 'Admin') ? 'Superadmin' : $roleName;
+    $visibleGroups = $menus[$menuKey] ?? [];
 @endphp
 
 
