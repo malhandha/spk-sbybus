@@ -397,7 +397,7 @@
                         'icon' => 'fas fa-scale-balanced',
                     ],
                     [
-                        'label' => 'Penilaian & Perhitungan SPK',
+                        'label' => 'Penilaian SPK',
                         'route' => 'superadmin.assessments.index',
                         'active' => 'superadmin.assessments.*',
                         'icon' => 'fas fa-clipboard-list',
