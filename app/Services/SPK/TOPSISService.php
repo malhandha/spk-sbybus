@@ -68,7 +68,7 @@ class TOPSISService
             }
         }
 
-        // 2. Matriks normalisasi terbobot
+        // 2. Matriks normalisasi terbobot (Y_ij = R_ij * W_j)
         $weighted = [];
 
         foreach ($alternatives as $alternative) {
@@ -101,6 +101,8 @@ class TOPSISService
 
         // 4. Menghitung jarak solusi ideal
         $distances = [];
+        $distancePositive = [];
+        $distanceNegative = [];
         $preferences = [];
 
         foreach ($alternatives as $alternative) {
@@ -135,6 +137,8 @@ class TOPSISService
                 'd_negative' => $dNegative,
             ];
 
+            $distancePositive[$alternative] = $dPositive;
+            $distanceNegative[$alternative] = $dNegative;
             $preferences[$alternative] = $preference;
         }
 
@@ -146,19 +150,29 @@ class TOPSISService
 
         foreach ($preferences as $alternative => $preference) {
             $ranking[$alternative] = [
-                'rank' => $rank++,
+                'bus_id' => $alternative,
+                'rank' => $rank,
+                'ranking' => $rank,
                 'preference_value' => $preference,
                 'd_positive' => $distances[$alternative]['d_positive'],
                 'd_negative' => $distances[$alternative]['d_negative'],
             ];
+            $rank++;
         }
 
         return [
+            'normalized' => $normalized,
             'normalized_matrix' => $normalized,
+            'weighted' => $weighted,
             'weighted_matrix' => $weighted,
+            'ideal_positive' => $positiveIdeal,
             'positive_ideal' => $positiveIdeal,
+            'ideal_negative' => $negativeIdeal,
             'negative_ideal' => $negativeIdeal,
+            'distance_positive' => $distancePositive,
+            'distance_negative' => $distanceNegative,
             'distances' => $distances,
+            'preference' => $preferences,
             'ranking' => $ranking,
         ];
     }

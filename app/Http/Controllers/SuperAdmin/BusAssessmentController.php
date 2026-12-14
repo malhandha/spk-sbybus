@@ -29,7 +29,7 @@ class BusAssessmentController extends Controller
     }
 
     /**
-     * Menampilkan detail penilaian bus.
+     * Menampilkan detail penilaian bus satuan.
      */
     public function show(AssessmentSession $session, Bus $bus)
     {
@@ -53,7 +53,7 @@ class BusAssessmentController extends Controller
     }
 
     /**
-     * Form edit penilaian bus.
+     * Form edit penilaian bus satuan.
      */
     public function edit(AssessmentSession $session, Bus $bus)
     {
@@ -77,7 +77,93 @@ class BusAssessmentController extends Controller
     }
 
     /**
-     * Menyimpan atau memperbarui penilaian bus.
+     * Menyimpan atau memperbarui penilaian seluruh bus dalam satu sesi
+     * (dipanggil dari form pada halaman assessments/show.blade.php).
+     */
+    public function storeSessionScores(Request $request, AssessmentSession $session)
+    {
+        $criteria = Criteria::where('is_active', true)
+            ->whereIn('code', ['C1', 'C2', 'C3', 'C4', 'C5'])
+            ->orderBy('code')
+            ->get()
+            ->keyBy('id');
+
+        abort_if(
+            $criteria->isEmpty(),
+            422,
+            'Belum ada kriteria aktif.'
+        );
+
+        $buses = Bus::where('operator_id', $session->operator_id)
+            ->where('route_id', $session->route_id)
+            ->where('vehicle_type', $session->vehicle_type)
+            ->where('status', 'active')
+            ->get();
+
+        $rules = [
+            'scores' => ['required', 'array'],
+            'notes' => ['nullable', 'array'],
+        ];
+
+        foreach ($buses as $bus) {
+            foreach ($criteria as $criterion) {
+                $scoreKey = "scores.{$bus->id}.{$criterion->id}";
+
+                if ($criterion->input_type === 'scale') {
+                    $rules[$scoreKey] = [
+                        'required',
+                        'integer',
+                        'min:' . $criterion->scale_min,
+                        'max:' . $criterion->scale_max,
+                    ];
+                } else {
+                    $rules[$scoreKey] = [
+                        'required',
+                        'numeric',
+                        'min:0',
+                        'max:99999999.9999',
+                    ];
+                }
+
+                $rules["notes.{$bus->id}.{$criterion->id}"] = [
+                    'nullable',
+                    'string',
+                    'max:1000',
+                ];
+            }
+        }
+
+        $validated = $request->validate($rules);
+
+        DB::transaction(function () use ($session, $buses, $criteria, $validated) {
+            foreach ($buses as $bus) {
+                foreach ($criteria as $criterion) {
+                    $score = (float) $validated['scores'][$bus->id][$criterion->id];
+                    $notes = $validated['notes'][$bus->id][$criterion->id] ?? null;
+
+                    BusAssessment::updateOrCreate(
+                        [
+                            'session_id' => $session->id,
+                            'bus_id' => $bus->id,
+                            'criterion_id' => $criterion->id,
+                        ],
+                        [
+                            'score' => $score,
+                            'notes' => $notes,
+                        ]
+                    );
+                }
+            }
+        });
+
+        return redirect()
+            ->route('superadmin.assessments.show', $session)
+            ->with('success', 'Seluruh penilaian armada pada sesi ini berhasil disimpan.');
+    }
+
+    /**
+     * Menyimpan atau memperbarui penilaian satu bus satuan
+     * (dipanggil dari halaman assessments/bus-edit.blade.php).
      */
     public function store(
         Request $request,
@@ -96,7 +182,6 @@ class BusAssessmentController extends Controller
             'Belum ada kriteria aktif.'
         );
 
-        // Validasi nilai penilaian.
         $rules = [];
 
         foreach ($criteria as $criterion) {

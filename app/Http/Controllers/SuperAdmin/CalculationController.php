@@ -105,7 +105,7 @@ class CalculationController extends Controller
 
         $assessments = BusAssessment::where('session_id', $session->id)
             ->get()
-            ->keyBy(fn ($item) => $item->bus_id . '_' . $item->criterion_id);
+            ->keyBy(fn($item) => $item->bus_id . '_' . $item->criterion_id);
 
         $decisionMatrix = [];
         foreach ($buses as $bus) {
@@ -207,10 +207,16 @@ class CalculationController extends Controller
             }
 
             // 5. Hasil Ranking Akhir (menggunakan kolom 'ranking')
+            // 5. Hasil Ranking Akhir (menyertakan bus_code_snapshot)
+            $busesById = $buses->keyBy('id');
+
             foreach ($topsisResult['ranking'] as $item) {
+                $busModel = $busesById->get($item['bus_id']);
+
                 CalculationResult::create([
                     'calculation_run_id' => $run->id,
                     'bus_id' => $item['bus_id'],
+                    'bus_code_snapshot' => $busModel?->bus_code ?? ('BUS-' . $item['bus_id']),
                     'preference_value' => $item['preference_value'],
                     'ranking' => $item['ranking'] ?? $item['rank'],
                 ]);
@@ -242,25 +248,25 @@ class CalculationController extends Controller
         $run->load([
             'profile',
             'calculatedBy',
-            'criteriaSnapshots' => fn ($q) => $q->orderBy('criterion_code'),
+            'criteriaSnapshots' => fn($q) => $q->orderBy('criterion_code'),
             'topsisDetails.bus.vehicleModel',
             'topsisDetails.criterion',
             'topsisIdealSolutions.criterion',
             'topsisDistances.bus.vehicleModel',
-            'results' => fn ($q) => $q->orderBy('ranking'),
+            'results' => fn($q) => $q->orderBy('ranking'),
             'results.bus.vehicleModel',
         ]);
 
         $criteria = $run->criteriaSnapshots;
 
         $buses = $run->results
-            ->map(fn ($res) => $res->bus)
+            ->map(fn($res) => $res->bus)
             ->filter()
             ->sortBy('bus_code')
             ->values();
 
         $detailsMap = $run->topsisDetails->keyBy(
-            fn ($d) => $d->bus_id . '_' . $d->criterion_id
+            fn($d) => $d->bus_id . '_' . $d->criterion_id
         );
 
         $idealMap = $run->topsisIdealSolutions->keyBy('criterion_id');
