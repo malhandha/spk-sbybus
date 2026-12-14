@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->integer('scale_min')->nullable();
             $table->integer('scale_max')->nullable();
             $table->longText('scale_labels')->nullable();
-            $table->text('description')->nullable();
+            $table->longText('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
