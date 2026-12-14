@@ -94,10 +94,15 @@ Route::middleware(['auth', 'role:Superadmin,Admin,User'])
         Route::post('/assessments', [AssessmentSessionController::class, 'store'])
             ->name('assessments.store');
 
-        // Input & Edit Penilaian Bus
-        Route::post('/assessments/{session}/scores', [BusAssessmentController::class, 'store'])
+        // Input & Edit Penilaian Bus (Massal per Sesi)
+        Route::post('/assessments/{session}/scores', [BusAssessmentController::class, 'storeSessionScores'])
             ->name('assessments.scores.store');
 
+        Route::get('/assessments/{session}/scores', function ($session) {
+            return redirect()->route('superadmin.assessments.show', $session);
+        });
+
+        // Input & Edit Penilaian Bus Satuan
         Route::get('/assessments/{session}/buses/{bus}/edit', [BusAssessmentController::class, 'edit'])
             ->name('assessments.buses.edit');
 
@@ -178,7 +183,7 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
         // Jalankan Perhitungan SPK
         Route::post('/assessments/{session}/calculate', [CalculationController::class, 'store'])
             ->name('assessments.calculate');
-            Route::get('/reporting', [ReportingController::class, 'index'])
+        Route::get('/reporting', [ReportingController::class, 'index'])
             ->name('reporting.index');
 
         Route::get('/reporting/{run}/excel', [ReportingController::class, 'exportExcel'])
@@ -186,4 +191,7 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
 
         Route::get('/reporting/{run}/pdf', [ReportingController::class, 'exportPdf'])
             ->name('reporting.pdf');
+        // Hapus Sesi Penilaian
+        Route::delete('/assessments/{session}', [AssessmentSessionController::class, 'destroy'])
+            ->name('assessments.destroy');
     });
