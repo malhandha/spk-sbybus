@@ -9,6 +9,7 @@ return new class extends Migration {
             $table->string('code')->unique();
             $table->string('criterion_name');
             $table->string('attribute');
+            $table->string('input_type');
             $table->integer('scale_min')->nullable();
             $table->integer('scale_max')->nullable();
             $table->longText('scale_labels')->nullable();
