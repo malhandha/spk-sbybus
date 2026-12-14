@@ -611,7 +611,8 @@ $canExport = in_array($roleName, ['superadmin', 'admin', 'manager', 'kepala caba
                                     <option value="">Pilih Nilai</option>
                                     @foreach(range($scaleMin, $scaleMax) as $score)
                                     @php $label = $scaleLabels[$score - $scaleMin] ?? null; @endphp
-                                    <option value="{{ $score }}" @selected((string) $inputValue===(string) $score)>
+                                    <option value="{{ $score }}"
+                                        @selected($inputValue !==null && $inputValue !=='' && (float) $inputValue===(float) $score)>
                                         {{ $score }} @if($label) - {{ $label }} @endif
                                     </option>
                                     @endforeach
