@@ -17,6 +17,7 @@ use App\Http\Controllers\SuperAdmin\BusAssessmentController;
 use App\Http\Controllers\SuperAdmin\RouteController;
 use App\Http\Controllers\SuperAdmin\BusController;
 use App\Http\Controllers\SuperAdmin\CalculationController;
+use App\Http\Controllers\SuperAdmin\ReportingController;
 
 // ======================================================
 // HALAMAN UTAMA
@@ -37,7 +38,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])
         ->name('login.process');
 });
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
+// Fallback jika /logout diakses lewat GET (ketik URL manual / refresh)
+Route::get('/logout', function () {
+    return redirect()->route('login');
+});
 // ======================================================
 // DASHBOARD MASING-MASING ROLE (DIPERTAHANKAN)
 // ======================================================
@@ -170,4 +178,12 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
         // Jalankan Perhitungan SPK
         Route::post('/assessments/{session}/calculate', [CalculationController::class, 'store'])
             ->name('assessments.calculate');
+            Route::get('/reporting', [ReportingController::class, 'index'])
+            ->name('reporting.index');
+
+        Route::get('/reporting/{run}/excel', [ReportingController::class, 'exportExcel'])
+            ->name('reporting.excel');
+
+        Route::get('/reporting/{run}/pdf', [ReportingController::class, 'exportPdf'])
+            ->name('reporting.pdf');
     });
