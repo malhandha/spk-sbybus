@@ -9,6 +9,9 @@ return new class extends Migration {
             $table->string('code')->unique();
             $table->string('criterion_name');
             $table->string('attribute');
+            $table->integer('scale_min')->nullable();
+            $table->integer('scale_max')->nullable();
+            $table->longText('scale_labels')->nullable();
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
