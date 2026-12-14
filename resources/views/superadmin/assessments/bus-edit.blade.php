@@ -51,7 +51,8 @@
 
                     @for($i = $criterion->scale_min; $i <= $criterion->scale_max; $i++)
                         @php
-                        $scaleLabel = $criterion->scale_labels[(string)$i] ?? '-';
+                        $labelIndex = $i - $criterion->scale_min;
+                        $scaleLabel = $criterion->scale_labels[$labelIndex] ?? '-';
                         @endphp
                         <option value="{{ $i }}"
                             @selected((string)$value===(string)$i)>

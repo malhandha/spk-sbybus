@@ -77,4 +77,5 @@ class CalculationRun extends Model
     {
         return $this->hasMany(TopsisDistance::class);
     }
+    
 }

@@ -30,26 +30,9 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
-        $user = Auth::user();
-
-        if ($user->role?->name !== 'Superadmin') {
-            Auth::logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return back()
-                ->withErrors([
-                    'email' => 'Akun ini tidak memiliki akses Superadmin.',
-                ])
-                ->onlyInput('email');
-        }
-
         $request->session()->regenerate();
 
-        return redirect()->intended(
-            route('superadmin.dashboard')
-        );
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request)
