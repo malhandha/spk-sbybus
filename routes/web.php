@@ -78,7 +78,7 @@ Route::middleware('auth')->group(function () {
 // ======================================================
 // 1. AKSES SUPERADMIN & USER (BUAT SESI & INPUT/EDIT PENILAIAN)
 // ======================================================
-Route::middleware(['auth', 'role:Superadmin,Admin,User'])
+Route::middleware(['auth', 'role:Superadmin,Admin,User,Kepala Cabang'])
     ->prefix('superadmin')
     ->name('superadmin.')
     ->group(function () {
@@ -180,13 +180,6 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
         Route::resource('buses', BusController::class)->except(['show']);
         Route::patch('buses/{bus}/toggle-status', [BusController::class, 'toggleStatus'])->name('buses.toggle-status');
 
-        // Jalankan Perhitungan SPK
-        Route::post('/assessments/{session}/calculate', [CalculationController::class, 'store'])
-            ->name('assessments.calculate');
-        
-        // Hapus Sesi Penilaian
-        Route::delete('/assessments/{session}', [AssessmentSessionController::class, 'destroy'])
-            ->name('assessments.destroy');
     });
 
     // ======================================================
@@ -205,4 +198,11 @@ Route::middleware(['auth', 'role:Superadmin,Admin,Manager,Kepala Cabang'])
 
         Route::get('/reporting/{run}/pdf', [ReportingController::class, 'exportPdf'])
             ->name('reporting.pdf');
+
+                    // Jalankan Perhitungan SPK
+        Route::post('/assessments/{session}/calculate', [CalculationController::class, 'store'])
+            ->name('assessments.calculate');        
+        // Hapus Sesi Penilaian
+        Route::delete('/assessments/{session}', [AssessmentSessionController::class, 'destroy'])
+            ->name('assessments.destroy');
     });
