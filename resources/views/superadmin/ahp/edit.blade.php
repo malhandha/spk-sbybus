@@ -54,7 +54,7 @@
                 <div class="mb-4">
                     <label class="form-label">Jenis Kendaraan</label>
                     <select name="vehicle_type" class="form-select" required>
-                        <option value="Listrik"
+                        <option value="Electric"
                             @selected(old('vehicle_type', $profile->vehicle_type) === 'Electric')>
                             Electric
                         </option>

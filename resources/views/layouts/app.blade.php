@@ -477,12 +477,7 @@
                         'active' => 'dashboard.kepala-cabang',
                         'icon' => 'fas fa-house',
                     ],
-                    [
-                        'label' => 'Hasil Ranking',
-                        'route' => 'superadmin.assessments.index',
-                        'active' => 'superadmin.assessments.*',
-                        'icon' => 'fas fa-ranking-star',
-                    ],
+                    
                     [
     'label' => 'Reporting',
     'route' => 'superadmin.reporting.index',
