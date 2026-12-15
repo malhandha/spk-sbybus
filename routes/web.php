@@ -192,7 +192,7 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
     // ======================================================
 // 4. AKSES REPORTING (SUPERADMIN & MANAGER)
 // ======================================================
-Route::middleware(['auth', 'role:Superadmin,Admin,Manager'])
+Route::middleware(['auth', 'role:Superadmin,Admin,Manager,Kepala Cabang'])
     ->prefix('superadmin')
     ->name('superadmin.')
     ->group(function () {
