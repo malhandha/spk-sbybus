@@ -55,8 +55,8 @@
                     <label class="form-label">Jenis Kendaraan</label>
                     <select name="vehicle_type" class="form-select" required>
                         <option value="Listrik"
-                            @selected(old('vehicle_type', $profile->vehicle_type) === 'Listrik')>
-                            Listrik
+                            @selected(old('vehicle_type', $profile->vehicle_type) === 'Electric')>
+                            Electric
                         </option>
                         <option value="Diesel"
                             @selected(old('vehicle_type', $profile->vehicle_type) === 'Diesel')>

@@ -58,8 +58,8 @@
                     <label class="form-label">Jenis Kendaraan</label>
                     <select name="vehicle_type" class="form-select" required>
                         <option value="">Pilih Jenis Kendaraan</option>
-                        <option value="Listrik" @selected(old('vehicle_type')==='Listrik' )>
-                            Listrik
+                        <option value="Listrik" @selected(old('vehicle_type')==='Electric' )>
+                            Electric
                         </option>
                         <option value="Diesel" @selected(old('vehicle_type')==='Diesel' )>
                             Diesel
