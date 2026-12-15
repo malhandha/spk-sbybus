@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CalculationRun;
 use App\Models\AssessmentSession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -16,10 +17,22 @@ class ReportingController extends Controller
 {
     public function index(Request $request)
     {
+        $user = Auth::user();
+        $isManager = strtolower(trim($user->role->name ?? '')) === 'manager';
+
         $query = CalculationRun::query()
             ->with(['operator', 'route', 'profile', 'session'])
             ->withCount('results')
             ->orderByDesc('calculated_at');
+
+        // Manager hanya melihat laporan operator miliknya.
+        if ($isManager) {
+            if (!$user->operator_id) {
+                abort(403, 'Akun Manager belum memiliki operator.');
+            }
+
+            $query->where('operator_id', $user->operator_id);
+        }
 
         if ($request->filled('session_id')) {
             $query->where('session_id', $request->session_id);
@@ -27,10 +40,16 @@ class ReportingController extends Controller
 
         $reports = $query->paginate(15)->withQueryString();
 
-        $sessions = AssessmentSession::query()
+        $sessionQuery = AssessmentSession::query()
             ->with(['operator', 'route'])
-            ->orderByDesc('id')
-            ->get();
+            ->orderByDesc('id');
+
+        // Daftar sesi Manager juga dibatasi berdasarkan operator.
+        if ($isManager) {
+            $sessionQuery->where('operator_id', $user->operator_id);
+        }
+
+        $sessions = $sessionQuery->get();
 
         return view('superadmin.reporting.index', compact(
             'reports',
@@ -43,6 +62,14 @@ class ReportingController extends Controller
      */
     private function getReportData(CalculationRun $run): array
     {
+        $user = Auth::user();
+
+        if (strtolower(trim($user->role->name ?? '')) === 'manager') {
+            if (!$user->operator_id || $run->operator_id != $user->operator_id) {
+                abort(403, 'Anda tidak memiliki akses ke laporan operator ini.');
+            }
+        }
+        
         $run->load([
             'operator',
             'route',
