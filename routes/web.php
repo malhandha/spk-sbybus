@@ -183,6 +183,20 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
         // Jalankan Perhitungan SPK
         Route::post('/assessments/{session}/calculate', [CalculationController::class, 'store'])
             ->name('assessments.calculate');
+        
+        // Hapus Sesi Penilaian
+        Route::delete('/assessments/{session}', [AssessmentSessionController::class, 'destroy'])
+            ->name('assessments.destroy');
+    });
+
+    // ======================================================
+// 4. AKSES REPORTING (SUPERADMIN & MANAGER)
+// ======================================================
+Route::middleware(['auth', 'role:Superadmin,Admin,Manager'])
+    ->prefix('superadmin')
+    ->name('superadmin.')
+    ->group(function () {
+
         Route::get('/reporting', [ReportingController::class, 'index'])
             ->name('reporting.index');
 
@@ -191,7 +205,4 @@ Route::middleware(['auth', 'role:Superadmin,Admin'])
 
         Route::get('/reporting/{run}/pdf', [ReportingController::class, 'exportPdf'])
             ->name('reporting.pdf');
-        // Hapus Sesi Penilaian
-        Route::delete('/assessments/{session}', [AssessmentSessionController::class, 'destroy'])
-            ->name('assessments.destroy');
     });
