@@ -64,8 +64,7 @@ class AhpProfileController extends Controller
             ],
             'vehicle_type' => [
                 'required',
-                'string',
-                'max:255',
+                'in:Diesel,Electric',
             ],
             'profile_name' => [
                 'required',
@@ -200,7 +199,8 @@ class AhpProfileController extends Controller
 
         $saved = $ahp->comparisons()
             ->get()
-            ->keyBy(fn ($item) =>
+            ->keyBy(
+                fn($item) =>
                 $item->criterion_a_id . '_' . $item->criterion_b_id
             );
 
@@ -225,8 +225,8 @@ class AhpProfileController extends Controller
                     // Nilai kebalikan otomatis.
                     $matrix[$criterionA->id][$criterionB->id] =
                         $value !== null && (float) $value > 0
-                            ? 1 / (float) $value
-                            : null;
+                        ? 1 / (float) $value
+                        : null;
                 }
             }
         }
@@ -375,7 +375,8 @@ class AhpProfileController extends Controller
 
         $comparisons = $ahp->comparisons()
             ->get()
-            ->keyBy(fn ($item) =>
+            ->keyBy(
+                fn($item) =>
                 $item->criterion_a_id . '_' . $item->criterion_b_id
             );
 

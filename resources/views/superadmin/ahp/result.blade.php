@@ -90,9 +90,9 @@
                         @foreach($criteria as $column)
                         <td>
                             {{ number_format(
-                                            $matrix[$row->code][$column->code],
-                                            4
-                                        ) }}
+                                $matrix[$row->code][$column->code],
+                                4
+                            ) }}
                         </td>
                         @endforeach
                     </tr>
@@ -119,18 +119,18 @@
                 <tbody>
                     @foreach($criteria as $criterion)
                     @php
-                    $code = $criterion->code;
-                    $weight = $result['weights'][$code];
-                    $product = 1;
+                        $code = $criterion->code;
+                        $weight = $result['weights'][$code];
+                        $product = 1;
 
-                    foreach($criteria as $column) {
-                    $product *= $matrix[$code][$column->code];
-                    }
+                        foreach ($criteria as $column) {
+                            $product *= $matrix[$code][$column->code];
+                        }
 
-                    $geometricMean = pow(
-                    $product,
-                    1 / $criteria->count()
-                    );
+                        $geometricMean = pow(
+                            $product,
+                            1 / $criteria->count()
+                        );
                     @endphp
                     <tr>
                         <td>
@@ -158,7 +158,7 @@
             Diagnosis Ketidakkonsistenan Perbandingan
         </div>
         <div class="card-body table-responsive">
-            @if(count($result['diagnostics']) > 0)
+            @if(count($result['diagnostics'] ?? []) > 0)
             <table class="table table-sm table-hover">
                 <thead>
                     <tr>
@@ -170,11 +170,24 @@
                 </thead>
                 <tbody>
                     @foreach(array_slice($result['diagnostics'], 0, 10) as $item)
+                    @php
+                        if (isset($item['criteria']) && is_array($item['criteria'])) {
+                            $pairLabel = implode(' - ', $item['criteria']);
+                        } elseif (isset($item['pair'])) {
+                            $pairLabel = is_array($item['pair']) ? implode(' - ', $item['pair']) : $item['pair'];
+                        } elseif (isset($item['criterion_1'], $item['criterion_2'])) {
+                            $pairLabel = $item['criterion_1'] . ' - ' . $item['criterion_2'];
+                        } elseif (isset($item['row'], $item['column'])) {
+                            $pairLabel = $item['row'] . ' - ' . $item['column'];
+                        } else {
+                            $pairLabel = '-';
+                        }
+                    @endphp
                     <tr>
-                        <td>{{ implode(' - ', $item['criteria']) }}</td>
-                        <td>{{ number_format($item['actual_value'], 4) }}</td>
-                        <td>{{ number_format($item['expected_value'], 4) }}</td>
-                        <td>{{ number_format($item['deviation'], 6) }}</td>
+                        <td>{{ $pairLabel }}</td>
+                        <td>{{ number_format((float) ($item['actual_value'] ?? $item['actual'] ?? 0), 4) }}</td>
+                        <td>{{ number_format((float) ($item['expected_value'] ?? $item['expected'] ?? 0), 4) }}</td>
+                        <td>{{ number_format((float) ($item['deviation'] ?? 0), 6) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
