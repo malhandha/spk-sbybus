@@ -9,6 +9,11 @@ define('LARAVEL_START', microtime(true));
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;
 }
+if (!function_exists('mb_split')) {
+    function mb_split(string $pattern, string $string, int $limit = -1): array|false {
+        return preg_split('/' . $pattern . '/u', $string, $limit);
+    }
+}
 
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
