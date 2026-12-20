@@ -160,7 +160,6 @@ class ReportingController extends Controller
                     <th style=\"background:#2563EB;color:#FFFFFF;font-weight:bold;text-align:center;\">Ranking</th>
                     <th style=\"background:#2563EB;color:#FFFFFF;font-weight:bold;text-align:center;\">Kode Bus</th>
                     <th style=\"background:#2563EB;color:#FFFFFF;font-weight:bold;text-align:center;\">Nilai Preferensi</th>
-                    <th style=\"background:#2563EB;color:#FFFFFF;font-weight:bold;text-align:center;\">Kategori Perawatan</th>
                 </tr>
                 {$rowsHtml}
             </table>

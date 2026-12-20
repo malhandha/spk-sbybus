@@ -158,7 +158,6 @@
                 <th width="8%">Ranking</th>
                 <th width="20%">Kode Bus</th>
                 <th width="25%">Nilai Preferensi</th>
-                <th width="47%">Kategori Perawatan</th>
             </tr>
         </thead>
 
@@ -170,7 +169,6 @@
                     <td class="center">
                         {{ number_format((float) $result->preference_value, 8) }}
                     </td>
-                    <td>{{ $result->maintenance_category ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
