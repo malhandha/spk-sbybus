@@ -31,7 +31,11 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+        $roleName = strtolower(trim(Auth::user()->role->name ?? ''));
 
+        if ($roleName === 'user') {
+            return redirect('/superadmin/assessments');
+        }
         return redirect()->intended(route('dashboard'));
     }
 

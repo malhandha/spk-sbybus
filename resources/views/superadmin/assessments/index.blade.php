@@ -27,10 +27,12 @@
                 <small class="text-muted">Seluruh sesi penilaian yang telah dibuat.</small>
             </div>
 
+            @if(in_array(auth()->user()->role, ['superadmin', 'operator']))
             <a href="{{ route('superadmin.assessments.create') }}"
                 class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> Buat Sesi
             </a>
+            @endif
         </div>
 
         <div class="table-responsive">

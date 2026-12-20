@@ -419,12 +419,7 @@
             [
                 'section' => 'MENU UTAMA',
                 'items' => [
-                    [
-                        'label' => 'Dashboard',
-                        'route' => 'dashboard.user',
-                        'active' => 'dashboard.user',
-                        'icon' => 'fas fa-house',
-                    ],
+                    
                     [
                         'label' => 'Penilaian Bus',
                         'route' => 'superadmin.assessments.index',
