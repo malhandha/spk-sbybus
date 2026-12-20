@@ -24,7 +24,7 @@
                     <label class="form-label">Nama Profil</label>
                     <input type="text" name="profile_name"
                         class="form-control"
-                        value="{{ old('profile_name', 'Pembobotan Gabungan Vendor') }}"
+                        placeholder="Masukkan nama profil AHP"
                         required>
                 </div>
 
