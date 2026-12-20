@@ -7,9 +7,13 @@
             <h3 class="fw-bold mb-1">Hasil Perhitungan AHP</h3>
             <p class="text-muted mb-0">{{ $ahp->profile_name }}</p>
         </div>
-        <a href="{{ route('superadmin.ahp.comparisons', $ahp) }}"
-            class="btn btn-outline-primary">Ubah Matriks</a>
-        
+        <div class="d-flex gap-2">
+            <a href="{{ route('superadmin.ahp.comparisons', $ahp) }}"
+                class="btn btn-outline-primary">Ubah Matriks</a>
+            <a href="{{ route('superadmin.ahp.index') }}"
+                class="btn btn-secondary">Kembali</a>
+        </div>
+
     </div>
 
     @if(session('success'))
@@ -204,7 +208,5 @@
         </div>
     </div>
     @endif
-    <a href="{{ route('superadmin.ahp.index') }}"
-            class="btn btn-secondary">Kembali</a>
 </div>
 @endsection
