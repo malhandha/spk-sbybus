@@ -9,6 +9,8 @@
         </div>
         <a href="{{ route('superadmin.ahp.comparisons', $ahp) }}"
             class="btn btn-outline-primary">Ubah Matriks</a>
+        <a href="{{ route('superadmin.ahp.index') }}"
+            class="btn btn-secondary">Kembali</a>
     </div>
 
     @if(session('success'))
@@ -119,18 +121,18 @@
                 <tbody>
                     @foreach($criteria as $criterion)
                     @php
-                        $code = $criterion->code;
-                        $weight = $result['weights'][$code];
-                        $product = 1;
+                    $code = $criterion->code;
+                    $weight = $result['weights'][$code];
+                    $product = 1;
 
-                        foreach ($criteria as $column) {
-                            $product *= $matrix[$code][$column->code];
-                        }
+                    foreach ($criteria as $column) {
+                    $product *= $matrix[$code][$column->code];
+                    }
 
-                        $geometricMean = pow(
-                            $product,
-                            1 / $criteria->count()
-                        );
+                    $geometricMean = pow(
+                    $product,
+                    1 / $criteria->count()
+                    );
                     @endphp
                     <tr>
                         <td>
@@ -171,17 +173,17 @@
                 <tbody>
                     @foreach(array_slice($result['diagnostics'], 0, 10) as $item)
                     @php
-                        if (isset($item['criteria']) && is_array($item['criteria'])) {
-                            $pairLabel = implode(' - ', $item['criteria']);
-                        } elseif (isset($item['pair'])) {
-                            $pairLabel = is_array($item['pair']) ? implode(' - ', $item['pair']) : $item['pair'];
-                        } elseif (isset($item['criterion_1'], $item['criterion_2'])) {
-                            $pairLabel = $item['criterion_1'] . ' - ' . $item['criterion_2'];
-                        } elseif (isset($item['row'], $item['column'])) {
-                            $pairLabel = $item['row'] . ' - ' . $item['column'];
-                        } else {
-                            $pairLabel = '-';
-                        }
+                    if (isset($item['criteria']) && is_array($item['criteria'])) {
+                    $pairLabel = implode(' - ', $item['criteria']);
+                    } elseif (isset($item['pair'])) {
+                    $pairLabel = is_array($item['pair']) ? implode(' - ', $item['pair']) : $item['pair'];
+                    } elseif (isset($item['criterion_1'], $item['criterion_2'])) {
+                    $pairLabel = $item['criterion_1'] . ' - ' . $item['criterion_2'];
+                    } elseif (isset($item['row'], $item['column'])) {
+                    $pairLabel = $item['row'] . ' - ' . $item['column'];
+                    } else {
+                    $pairLabel = '-';
+                    }
                     @endphp
                     <tr>
                         <td>{{ $pairLabel }}</td>
