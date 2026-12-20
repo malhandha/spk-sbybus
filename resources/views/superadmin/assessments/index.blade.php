@@ -27,12 +27,17 @@
                 <small class="text-muted">Seluruh sesi penilaian yang telah dibuat.</small>
             </div>
 
-            @if(in_array(strtolower(trim(auth()->user()->role->name ?? '')), ['superadmin', 'operator']))
-            <a href="{{ route('superadmin.assessments.create') }}"
-                class="btn btn-primary">
+            @php
+            $roleName = strtolower(trim(auth()->user()->role->name ?? ''));
+            $canManageSession = in_array($roleName, ['superadmin', 'super admin', 'admin', 'operator'], true);
+            @endphp
+
+            @if($canManageSession)
+            <a href="{{ route('superadmin.assessments.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> Buat Sesi
             </a>
             @endif
+
 
         </div>
 
@@ -71,7 +76,7 @@
                                     <i class="fas fa-edit"></i> Detail / Edit
                                 </a>
 
-                                @if(in_array(strtolower(trim(auth()->user()->role->name ?? '')), ['superadmin', 'operator']))
+                                @if($canManageSession)
                                 <form action="{{ route('superadmin.assessments.destroy', $session) }}"
                                     method="POST"
                                     onsubmit="return confirm('Yakin ingin menghapus sesi {{ $session->assessment_name }} beserta seluruh data penilaian dan perhitungannya? Tindakan ini tidak dapat dibatalkan.')">
@@ -85,6 +90,7 @@
                                 @endif
                             </div>
                         </td>
+
 
 
                     </tr>
