@@ -13,7 +13,6 @@
             <a href="{{ route('superadmin.ahp.index') }}"
                 class="btn btn-secondary">Kembali</a>
         </div>
-
     </div>
 
     @if(session('success'))
@@ -25,6 +24,61 @@
         Matriks belum lengkap. Silakan lengkapi seluruh perbandingan.
     </div>
     @else
+    @php
+        $n = $criteria->count();
+        $weights = $result['weights'];
+
+        // 1. Hitung total tiap kolom matriks perbandingan
+        $columnTotals = [];
+        foreach ($criteria as $col) {
+            $sum = 0;
+            foreach ($criteria as $row) {
+                $sum += (float) $matrix[$row->code][$col->code];
+            }
+            $columnTotals[$col->code] = $sum;
+        }
+
+        // 2. Hitung normalisasi matriks AHP & bobot prioritas (rata-rata baris)
+        $normalized = [];
+        $priorityWeights = [];
+        foreach ($criteria as $row) {
+            $rowSum = 0;
+            foreach ($criteria as $col) {
+                $val = $columnTotals[$col->code] > 0
+                    ? (float) $matrix[$row->code][$col->code] / $columnTotals[$col->code]
+                    : 0;
+                $normalized[$row->code][$col->code] = $val;
+                $rowSum += $val;
+            }
+            // Gunakan bobot dari controller jika tersedia, atau fallback ke rata-rata baris
+            $priorityWeights[$row->code] = isset($weights[$row->code])
+                ? (float) $weights[$row->code]
+                : ($n > 0 ? $rowSum / $n : 0);
+        }
+
+        // 3. Hitung WSV (Weighted Sum Vector) & CV (Consistency Vector)
+        $wsvMatrix = [];
+        $wsvTotals = [];
+        $consistencyVectors = [];
+        foreach ($criteria as $row) {
+            $rowWsv = 0;
+            foreach ($criteria as $col) {
+                $term = (float) $matrix[$row->code][$col->code] * $priorityWeights[$col->code];
+                $wsvMatrix[$row->code][$col->code] = $term;
+                $rowWsv += $term;
+            }
+            $wsvTotals[$row->code] = $rowWsv;
+            $consistencyVectors[$row->code] = $priorityWeights[$row->code] > 0
+                ? $rowWsv / $priorityWeights[$row->code]
+                : 0;
+        }
+
+        $riTable = [
+            1 => 0.00, 2 => 0.00, 3 => 0.58, 4 => 0.90, 5 => 1.12,
+            6 => 1.24, 7 => 1.32, 8 => 1.41, 9 => 1.45, 10 => 1.49,
+        ];
+    @endphp
+
     @if($result['is_consistent'])
     <div class="alert alert-success">
         <strong>Matriks konsisten.</strong>
@@ -42,7 +96,7 @@
         <div class="col-md-3">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
-                    <div class="text-muted small">Lambda Maksimum</div>
+                    <div class="text-muted small">Lambda Maksimum (λmax)</div>
                     <h4>{{ number_format($result['lambda_max'], 6) }}</h4>
                 </div>
             </div>
@@ -76,10 +130,10 @@
 
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-bold">
-            Matriks Perbandingan
+            1. Matriks Perbandingan Berpasangan
         </div>
         <div class="card-body table-responsive">
-            <table class="table table-bordered text-center">
+            <table class="table table-bordered text-center align-middle mb-0">
                 <thead class="table-light">
                     <tr>
                         <th>Kriteria</th>
@@ -91,15 +145,87 @@
                 <tbody>
                     @foreach($criteria as $row)
                     <tr>
-                        <th>{{ $row->code }}</th>
+                        <th class="table-light">{{ $row->code }}</th>
                         @foreach($criteria as $column)
-                        <td>
-                            {{ number_format(
-                                $matrix[$row->code][$column->code],
-                                4
-                            ) }}
-                        </td>
+                        <td>{{ number_format($matrix[$row->code][$column->code], 4) }}</td>
                         @endforeach
+                    </tr>
+                    @endforeach
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <th>Total</th>
+                        @foreach($criteria as $column)
+                        <td>{{ number_format($columnTotals[$column->code], 4) }}</td>
+                        @endforeach
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">
+            2. Normalisasi Matriks AHP & Bobot Prioritas
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered text-center align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kriteria</th>
+                        @foreach($criteria as $criterion)
+                        <th>{{ $criterion->code }}</th>
+                        @endforeach
+                        <th class="table-primary">Bobot Prioritas</th>
+                        <th class="table-primary">Persentase</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($criteria as $row)
+                    <tr>
+                        <th class="table-light">{{ $row->code }}</th>
+                        @foreach($criteria as $column)
+                        <td>{{ number_format($normalized[$row->code][$column->code], 8) }}</td>
+                        @endforeach
+                        <td class="fw-bold">{{ number_format($priorityWeights[$row->code], 8) }}</td>
+                        <td class="fw-bold">{{ number_format($priorityWeights[$row->code] * 100, 4) }}%</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="{{ $n + 1 }}" class="text-end">Total Bobot</td>
+                        <td>{{ number_format(array_sum($priorityWeights), 8) }}</td>
+                        <td>100.0000%</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">
+            3. Uji Konsistensi (Perkalian Matriks × Bobot = Weighted Sum)
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered text-center align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kriteria</th>
+                        @foreach($criteria as $criterion)
+                        <th>{{ $criterion->code }}</th>
+                        @endforeach
+                        <th class="table-warning">Weighted Sum (WSV)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($criteria as $row)
+                    <tr>
+                        <th class="table-light">{{ $row->code }}</th>
+                        @foreach($criteria as $column)
+                        <td>{{ number_format($wsvMatrix[$row->code][$column->code], 4) }}</td>
+                        @endforeach
+                        <td class="fw-bold">{{ number_format($wsvTotals[$row->code], 4) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -109,62 +235,81 @@
 
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-bold">
-            Bobot Prioritas Kriteria
+            4. Consistency Vector (CV) & Ringkasan Uji Konsistensi
         </div>
         <div class="card-body table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
+            <table class="table table-bordered text-center align-middle mb-4">
+                <thead class="table-light">
                     <tr>
                         <th>Kriteria</th>
-                        <th>Geometric Mean</th>
-                        <th>Bobot</th>
-                        <th>Persentase</th>
+                        <th>Weighted Sum (WSV)</th>
+                        <th>Bobot Prioritas</th>
+                        <th class="table-info">Consistency Vector (CV)</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($criteria as $criterion)
-                    @php
-                    $code = $criterion->code;
-                    $weight = $result['weights'][$code];
-                    $product = 1;
-
-                    foreach ($criteria as $column) {
-                    $product *= $matrix[$code][$column->code];
-                    }
-
-                    $geometricMean = pow(
-                    $product,
-                    1 / $criteria->count()
-                    );
-                    @endphp
+                    @foreach($criteria as $row)
                     <tr>
-                        <td>
-                            <strong>{{ $criterion->code }}</strong>
-                            - {{ $criterion->criterion_name }}
+                        <td class="text-start">
+                            <strong>{{ $row->code }}</strong> - {{ $row->criterion_name }}
                         </td>
-                        <td>{{ number_format($geometricMean, 6) }}</td>
-                        <td>{{ number_format($weight, 8) }}</td>
-                        <td>{{ number_format($weight * 100, 4) }}%</td>
+                        <td>{{ number_format($wsvTotals[$row->code], 4) }}</td>
+                        <td>{{ number_format($priorityWeights[$row->code], 8) }}</td>
+                        <td class="fw-bold">{{ number_format($consistencyVectors[$row->code], 3) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
-                <tfoot>
-                    <tr class="table-light fw-bold">
-                        <td colspan="3">Total Bobot</td>
-                        <td>100%</td>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="3" class="text-end">λmaks (Rata-rata Consistency Vector)</td>
+                        <td>{{ number_format($result['lambda_max'], 3) }}</td>
                     </tr>
                 </tfoot>
             </table>
+
+            <h6 class="fw-bold mb-2">Tabel Random Index (RI)</h6>
+            <table class="table table-bordered table-sm text-center mb-3">
+                <thead class="table-light">
+                    <tr>
+                        <th>n</th>
+                        @foreach($riTable as $k => $v)
+                        <th class="{{ $k == $n ? 'table-primary' : '' }}">{{ $k }}</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th class="table-light">RI</th>
+                        @foreach($riTable as $k => $v)
+                        <td class="{{ $k == $n ? 'table-primary fw-bold' : '' }}">{{ number_format($v, 2) }}</td>
+                        @endforeach
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="row g-2">
+                <div class="col-md-3"><strong>Nilai n:</strong> {{ $n }}</div>
+                <div class="col-md-3"><strong>CI:</strong> {{ number_format($result['ci'], 9) }}</div>
+                <div class="col-md-3"><strong>CR:</strong> {{ number_format($result['cr'], 9) }}</div>
+                <div class="col-md-3">
+                    <strong>Status:</strong>
+                    @if($result['is_consistent'])
+                        <span class="badge bg-success">Konsisten</span>
+                    @else
+                        <span class="badge bg-danger">Tidak Konsisten</span>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white fw-bold">
-            Diagnosis Ketidakkonsistenan Perbandingan
+            5. Diagnosis Ketidakkonsistenan Perbandingan
         </div>
         <div class="card-body table-responsive">
             @if(count($result['diagnostics'] ?? []) > 0)
-            <table class="table table-sm table-hover">
+            <table class="table table-sm table-hover mb-0">
                 <thead>
                     <tr>
                         <th>Kombinasi</th>
@@ -177,15 +322,15 @@
                     @foreach(array_slice($result['diagnostics'], 0, 10) as $item)
                     @php
                     if (isset($item['criteria']) && is_array($item['criteria'])) {
-                    $pairLabel = implode(' - ', $item['criteria']);
+                        $pairLabel = implode(' - ', $item['criteria']);
                     } elseif (isset($item['pair'])) {
-                    $pairLabel = is_array($item['pair']) ? implode(' - ', $item['pair']) : $item['pair'];
+                        $pairLabel = is_array($item['pair']) ? implode(' - ', $item['pair']) : $item['pair'];
                     } elseif (isset($item['criterion_1'], $item['criterion_2'])) {
-                    $pairLabel = $item['criterion_1'] . ' - ' . $item['criterion_2'];
+                        $pairLabel = $item['criterion_1'] . ' - ' . $item['criterion_2'];
                     } elseif (isset($item['row'], $item['column'])) {
-                    $pairLabel = $item['row'] . ' - ' . $item['column'];
+                        $pairLabel = $item['row'] . ' - ' . $item['column'];
                     } else {
-                    $pairLabel = '-';
+                        $pairLabel = '-';
                     }
                     @endphp
                     <tr>
