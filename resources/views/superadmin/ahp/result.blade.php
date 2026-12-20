@@ -9,8 +9,7 @@
         </div>
         <a href="{{ route('superadmin.ahp.comparisons', $ahp) }}"
             class="btn btn-outline-primary">Ubah Matriks</a>
-        <a href="{{ route('superadmin.ahp.index') }}"
-            class="btn btn-secondary">Kembali</a>
+        
     </div>
 
     @if(session('success'))
@@ -205,5 +204,7 @@
         </div>
     </div>
     @endif
+    <a href="{{ route('superadmin.ahp.index') }}"
+            class="btn btn-secondary">Kembali</a>
 </div>
 @endsection
