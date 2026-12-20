@@ -27,12 +27,13 @@
                 <small class="text-muted">Seluruh sesi penilaian yang telah dibuat.</small>
             </div>
 
-            @if(in_array(auth()->user()->role, ['superadmin', 'operator']))
+            @if(in_array(strtolower(trim(auth()->user()->role->name ?? '')), ['superadmin', 'operator']))
             <a href="{{ route('superadmin.assessments.create') }}"
                 class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> Buat Sesi
             </a>
             @endif
+
         </div>
 
         <div class="table-responsive">
@@ -70,10 +71,10 @@
                                     <i class="fas fa-edit"></i> Detail / Edit
                                 </a>
 
-                                @if($session->assessments_count == 0 && $session->calculation_runs_count == 0)
+                                @if(in_array(strtolower(trim(auth()->user()->role->name ?? '')), ['superadmin', 'operator']))
                                 <form action="{{ route('superadmin.assessments.destroy', $session) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus sesi {{ $session->assessment_name }}? Tindakan ini tidak dapat dibatalkan.')">
+                                    onsubmit="return confirm('Yakin ingin menghapus sesi {{ $session->assessment_name }} beserta seluruh data penilaian dan perhitungannya? Tindakan ini tidak dapat dibatalkan.')">
                                     @csrf
                                     @method('DELETE')
 
@@ -81,16 +82,10 @@
                                         <i class="fas fa-trash"></i> Hapus
                                     </button>
                                 </form>
-                                @else
-                                <button type="button"
-                                    class="btn btn-sm btn-outline-secondary"
-                                    disabled
-                                    title="Sesi sudah memiliki penilaian atau riwayat perhitungan">
-                                    <i class="fas fa-lock"></i> Hapus
-                                </button>
                                 @endif
                             </div>
                         </td>
+
 
                     </tr>
                     @empty

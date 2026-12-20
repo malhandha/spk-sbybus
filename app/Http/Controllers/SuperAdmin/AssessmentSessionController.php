@@ -9,6 +9,7 @@ use App\Models\Bus;
 use App\Models\BusAssessment;
 use App\Models\Criteria;
 use App\Models\Operator;
+use Illuminate\Support\Facades\DB;
 use App\Models\Route as BusRoute;
 use App\Models\UserRouteAccess;
 use Illuminate\Http\Request;
@@ -265,20 +266,25 @@ class AssessmentSessionController extends Controller
      */
     public function destroy(AssessmentSession $session)
     {
-        if (
-            $session->assessments()->exists() ||
-            $session->calculationRuns()->exists()
-        ) {
-            return back()->with(
-                'error',
-                'Sesi tidak dapat dihapus karena sudah memiliki penilaian atau riwayat perhitungan.'
-            );
+        $scope = $this->getUserScope();
+
+        if (!in_array($scope['roleName'], ['superadmin', 'super admin', 'admin', 'operator'], true)) {
+            abort(403, 'Anda tidak memiliki akses untuk menghapus sesi penilaian.');
         }
 
-        $session->delete();
+        DB::transaction(function () use ($session) {
+            foreach ($session->calculationRuns as $run) {
+                $run->results()->delete();
+            }
+            $session->calculationRuns()->delete();
+
+            $session->assessments()->delete();
+
+            $session->delete();
+        });
 
         return redirect()
             ->route('superadmin.assessments.index')
-            ->with('success', 'Sesi penilaian berhasil dihapus.');
+            ->with('success', 'Sesi penilaian beserta seluruh data terkait berhasil dihapus.');
     }
 }
