@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
 
@@ -163,19 +163,19 @@
 
         <tbody>
             @forelse($results as $result)
-                <tr>
-                    <td class="center">{{ $result->ranking }}</td>
-                    <td>{{ $result->bus_code_snapshot }}</td>
-                    <td class="center">
-                        {{ number_format((float) $result->preference_value, 8) }}
-                    </td>
-                </tr>
+            <tr>
+                <td class="center">{{ $result->ranking }}</td>
+                <td>{{ $result->bus_code_snapshot }}</td>
+                <td class="center">
+                    {{ number_format(floor(((float) $result->preference_value) * 1000000) / 1000000, 6, '.', '') }}
+                </td>
+            </tr>
             @empty
-                <tr>
-                    <td colspan="4" class="center">
-                        Belum terdapat hasil perhitungan.
-                    </td>
-                </tr>
+            <tr>
+                <td colspan="4" class="center">
+                    Belum terdapat hasil perhitungan.
+                </td>
+            </tr>
             @endforelse
         </tbody>
     </table>
@@ -194,4 +194,5 @@
     </div>
 
 </body>
+
 </html>

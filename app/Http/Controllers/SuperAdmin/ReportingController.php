@@ -115,7 +115,7 @@ class ReportingController extends Controller
         $rowsHtml = '';
         foreach ($data['results'] as $result) {
             $busCode = e($result->bus_code_snapshot);
-            $pref = number_format((float) $result->preference_value, 8, '.', '');
+            $pref = number_format(floor(((float) $result->preference_value) * 1000000) / 1000000, 6, '.', '');
             $category = e($result->maintenance_category ?? '-');
 
             $rowsHtml .= "
