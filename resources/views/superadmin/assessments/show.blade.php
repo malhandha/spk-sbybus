@@ -185,8 +185,7 @@ $canExport = in_array($roleName, ['superadmin', 'admin', 'manager', 'kepala caba
                     <td>{{ number_format((float) ($dist->distance_positive ?? 0), 6) }}</td>
                     <td>{{ number_format((float) ($dist->distance_negative ?? 0), 6) }}</td>
                     <td class="fw-bold text-primary">
-                        {{ number_format((float) $result->preference_value, 6) }}
-                    </td>
+                    {{ number_format(floor(((float) $result->preference_value) * 1000000) / 1000000, 6, '.', '') }}                    </td>
                 </tr>
                 @endforeach
             </tbody>
